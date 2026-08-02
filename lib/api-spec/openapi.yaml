@@ -3,20 +3,50 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: GurbetOne API - Yurt dışındaki Türkler için kapsamlı platform
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication and user management
+  - name: users
+    description: User profiles
+  - name: businesses
+    description: Business listings
+  - name: jobs
+    description: Job listings
+  - name: realestate
+    description: Real estate listings
+  - name: vehicles
+    description: Vehicle listings
+  - name: marketplace
+    description: Second-hand marketplace
+  - name: messages
+    description: Messaging system
+  - name: notifications
+    description: Notification system
+  - name: wallet
+    description: Wallet and transactions
+  - name: favorites
+    description: Favorites system
+  - name: kids
+    description: GurbetKids resources
+  - name: guide
+    description: Customs and road guide
+  - name: ai
+    description: AI assistant
+  - name: admin
+    description: Admin panel operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +54,1319 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── AUTH ────────────────────────────────────────────────────────────────────
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: OK
+
+  # ─── USERS ───────────────────────────────────────────────────────────────────
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ─── BUSINESSES ──────────────────────────────────────────────────────────────
+  /businesses:
+    get:
+      operationId: getBusinesses
+      tags: [businesses]
+      summary: List businesses
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: country
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: number
+        - name: offset
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Business"
+    post:
+      operationId: createBusiness
+      tags: [businesses]
+      summary: Create a business
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+
+  /businesses/{id}:
+    get:
+      operationId: getBusiness
+      tags: [businesses]
+      summary: Get business by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+    patch:
+      operationId: updateBusiness
+      tags: [businesses]
+      summary: Update business
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+    delete:
+      operationId: deleteBusiness
+      tags: [businesses]
+      summary: Delete business
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "204":
+          description: Deleted
+
+  /businesses/featured:
+    get:
+      operationId: getFeaturedBusinesses
+      tags: [businesses]
+      summary: Get featured businesses
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Business"
+
+  /businesses/stats:
+    get:
+      operationId: getBusinessStats
+      tags: [businesses]
+      summary: Get business stats by category
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoryStat"
+
+  # ─── JOBS ────────────────────────────────────────────────────────────────────
+  /jobs:
+    get:
+      operationId: getJobs
+      tags: [jobs]
+      summary: List job listings
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: country
+          in: query
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: number
+        - name: offset
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+    post:
+      operationId: createJob
+      tags: [jobs]
+      summary: Post a job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+  /jobs/{id}:
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: Get job by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+    patch:
+      operationId: updateJob
+      tags: [jobs]
+      summary: Update job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+    delete:
+      operationId: deleteJob
+      tags: [jobs]
+      summary: Delete job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "204":
+          description: Deleted
+
+  /jobs/featured:
+    get:
+      operationId: getFeaturedJobs
+      tags: [jobs]
+      summary: Get featured jobs
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+
+  # ─── REAL ESTATE ─────────────────────────────────────────────────────────────
+  /realestate:
+    get:
+      operationId: getRealEstateListings
+      tags: [realestate]
+      summary: List real estate
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: country
+          in: query
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: rooms
+          in: query
+          schema:
+            type: number
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: number
+        - name: offset
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RealEstate"
+    post:
+      operationId: createRealEstate
+      tags: [realestate]
+      summary: Create real estate listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RealEstateInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RealEstate"
+
+  /realestate/{id}:
+    get:
+      operationId: getRealEstate
+      tags: [realestate]
+      summary: Get real estate listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RealEstate"
+    patch:
+      operationId: updateRealEstate
+      tags: [realestate]
+      summary: Update real estate listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RealEstateUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RealEstate"
+    delete:
+      operationId: deleteRealEstate
+      tags: [realestate]
+      summary: Delete listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "204":
+          description: Deleted
+
+  /realestate/featured:
+    get:
+      operationId: getFeaturedRealEstate
+      tags: [realestate]
+      summary: Get featured real estate listings
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RealEstate"
+
+  # ─── VEHICLES ────────────────────────────────────────────────────────────────
+  /vehicles:
+    get:
+      operationId: getVehicles
+      tags: [vehicles]
+      summary: List vehicles
+      parameters:
+        - name: make
+          in: query
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: country
+          in: query
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: minYear
+          in: query
+          schema:
+            type: number
+        - name: maxYear
+          in: query
+          schema:
+            type: number
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: number
+        - name: offset
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Vehicle"
+    post:
+      operationId: createVehicle
+      tags: [vehicles]
+      summary: Create vehicle listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VehicleInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vehicle"
+
+  /vehicles/{id}:
+    get:
+      operationId: getVehicle
+      tags: [vehicles]
+      summary: Get vehicle listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vehicle"
+    patch:
+      operationId: updateVehicle
+      tags: [vehicles]
+      summary: Update vehicle listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VehicleUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vehicle"
+    delete:
+      operationId: deleteVehicle
+      tags: [vehicles]
+      summary: Delete vehicle listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "204":
+          description: Deleted
+
+  /vehicles/featured:
+    get:
+      operationId: getFeaturedVehicles
+      tags: [vehicles]
+      summary: Get featured vehicles
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Vehicle"
+
+  # ─── MARKETPLACE ─────────────────────────────────────────────────────────────
+  /marketplace:
+    get:
+      operationId: getMarketplaceItems
+      tags: [marketplace]
+      summary: List marketplace items
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: country
+          in: query
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: number
+        - name: offset
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MarketplaceItem"
+    post:
+      operationId: createMarketplaceItem
+      tags: [marketplace]
+      summary: Create marketplace item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarketplaceItemInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketplaceItem"
+
+  /marketplace/{id}:
+    get:
+      operationId: getMarketplaceItem
+      tags: [marketplace]
+      summary: Get marketplace item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketplaceItem"
+    patch:
+      operationId: updateMarketplaceItem
+      tags: [marketplace]
+      summary: Update marketplace item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarketplaceItemUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketplaceItem"
+    delete:
+      operationId: deleteMarketplaceItem
+      tags: [marketplace]
+      summary: Delete marketplace item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "204":
+          description: Deleted
+
+  /marketplace/featured:
+    get:
+      operationId: getFeaturedMarketplaceItems
+      tags: [marketplace]
+      summary: Get featured marketplace items
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MarketplaceItem"
+
+  # ─── MESSAGES ────────────────────────────────────────────────────────────────
+  /conversations:
+    get:
+      operationId: getConversations
+      tags: [messages]
+      summary: List user conversations
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Conversation"
+    post:
+      operationId: createConversation
+      tags: [messages]
+      summary: Start a conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+
+  /conversations/{id}/messages:
+    get:
+      operationId: getMessages
+      tags: [messages]
+      summary: Get messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  # ─── NOTIFICATIONS ───────────────────────────────────────────────────────────
+  /notifications:
+    get:
+      operationId: getNotifications
+      tags: [notifications]
+      summary: Get user notifications
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  /notifications/read-all:
+    patch:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      responses:
+        "200":
+          description: OK
+
+  # ─── WALLET ──────────────────────────────────────────────────────────────────
+  /wallet:
+    get:
+      operationId: getWallet
+      tags: [wallet]
+      summary: Get user wallet
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wallet"
+
+  /wallet/transactions:
+    get:
+      operationId: getWalletTransactions
+      tags: [wallet]
+      summary: Get wallet transactions
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+    post:
+      operationId: createTransaction
+      tags: [wallet]
+      summary: Create a transaction (top up)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  # ─── FAVORITES ───────────────────────────────────────────────────────────────
+  /favorites:
+    get:
+      operationId: getFavorites
+      tags: [favorites]
+      summary: Get user favorites
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Favorite"
+    post:
+      operationId: addFavorite
+      tags: [favorites]
+      summary: Add favorite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FavoriteInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Favorite"
+
+  /favorites/{id}:
+    delete:
+      operationId: removeFavorite
+      tags: [favorites]
+      summary: Remove favorite
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── GURBETKIDS ──────────────────────────────────────────────────────────────
+  /kids:
+    get:
+      operationId: getKidsResources
+      tags: [kids]
+      summary: List GurbetKids resources
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: ageGroup
+          in: query
+          schema:
+            type: string
+        - name: language
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KidsResource"
+    post:
+      operationId: createKidsResource
+      tags: [kids]
+      summary: Create a kids resource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KidsResourceInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KidsResource"
+
+  /kids/{id}:
+    get:
+      operationId: getKidsResource
+      tags: [kids]
+      summary: Get kids resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KidsResource"
+
+  /kids/featured:
+    get:
+      operationId: getFeaturedKidsResources
+      tags: [kids]
+      summary: Get featured kids resources
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KidsResource"
+
+  # ─── GUIDE ───────────────────────────────────────────────────────────────────
+  /guide:
+    get:
+      operationId: getGuideCategories
+      tags: [guide]
+      summary: Get guide categories
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GuideCategory"
+
+  /guide/{categorySlug}/articles:
+    get:
+      operationId: getGuideArticles
+      tags: [guide]
+      summary: Get articles in a guide category
+      parameters:
+        - name: categorySlug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GuideArticle"
+
+  /guide/articles/{id}:
+    get:
+      operationId: getGuideArticle
+      tags: [guide]
+      summary: Get guide article
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuideArticle"
+
+  # ─── AI ASSISTANT ────────────────────────────────────────────────────────────
+  /ai/chat:
+    post:
+      operationId: aiChat
+      tags: [ai]
+      summary: Send message to AI assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiChatInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiReply"
+
+  /ai/history:
+    get:
+      operationId: getAiHistory
+      tags: [ai]
+      summary: Get AI chat history
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AiMessage"
+
+  # ─── ADMIN ───────────────────────────────────────────────────────────────────
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get platform statistics
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/users:
+    get:
+      operationId: getAdminUsers
+      tags: [admin]
+      summary: List all users (admin)
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: number
+        - name: offset
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /admin/users/{id}:
+    patch:
+      operationId: adminUpdateUser
+      tags: [admin]
+      summary: Admin update user (ban, role change)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUserUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /admin/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [admin]
+      summary: Get recent platform activity
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  # ─── SEARCH ──────────────────────────────────────────────────────────────────
+  /search:
+    get:
+      operationId: globalSearch
+      tags: [health]
+      summary: Global search across all content
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResults"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [health]
+      summary: Get homepage dashboard summary
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +1374,569 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # ─── AUTH ───────────────────────────────────────────────────────────────
+    RegisterInput:
+      type: object
+      required: [email, password, name, language]
+      properties:
+        email:       { type: string }
+        password:    { type: string, minLength: 6 }
+        name:        { type: string }
+        language:    { type: string, enum: [tr, de] }
+        country:     { type: string }
+        city:        { type: string }
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:    { type: string }
+        password: { type: string }
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token: { type: string }
+        user:
+          $ref: "#/components/schemas/User"
+
+    # ─── USER ───────────────────────────────────────────────────────────────
+    User:
+      type: object
+      required: [id, email, name, role, language, createdAt]
+      properties:
+        id:          { type: number }
+        email:       { type: string }
+        name:        { type: string }
+        role:        { type: string, enum: [user, business, admin] }
+        language:    { type: string, enum: [tr, de] }
+        country:     { type: ["string", "null"] }
+        city:        { type: ["string", "null"] }
+        bio:         { type: ["string", "null"] }
+        avatar:      { type: ["string", "null"] }
+        phone:       { type: ["string", "null"] }
+        verified:    { type: boolean }
+        darkMode:    { type: boolean }
+        createdAt:   { type: string }
+
+    UserUpdate:
+      type: object
+      properties:
+        name:        { type: string }
+        bio:         { type: string }
+        avatar:      { type: string }
+        phone:       { type: string }
+        country:     { type: string }
+        city:        { type: string }
+        language:    { type: string, enum: [tr, de] }
+        darkMode:    { type: boolean }
+
+    # ─── BUSINESS ───────────────────────────────────────────────────────────
+    Business:
+      type: object
+      required: [id, name, category, country, city, ownerId, createdAt]
+      properties:
+        id:           { type: number }
+        name:         { type: string }
+        category:     { type: string }
+        description:  { type: ["string", "null"] }
+        logo:         { type: ["string", "null"] }
+        coverImage:   { type: ["string", "null"] }
+        country:      { type: string }
+        city:         { type: string }
+        address:      { type: ["string", "null"] }
+        phone:        { type: ["string", "null"] }
+        email:        { type: ["string", "null"] }
+        website:      { type: ["string", "null"] }
+        rating:       { type: ["number", "null"] }
+        reviewCount:  { type: number }
+        featured:     { type: boolean }
+        verified:     { type: boolean }
+        ownerId:      { type: number }
+        createdAt:    { type: string }
+
+    BusinessInput:
+      type: object
+      required: [name, category, country, city]
+      properties:
+        name:         { type: string }
+        category:     { type: string }
+        description:  { type: string }
+        logo:         { type: string }
+        coverImage:   { type: string }
+        country:      { type: string }
+        city:         { type: string }
+        address:      { type: string }
+        phone:        { type: string }
+        email:        { type: string }
+        website:      { type: string }
+
+    BusinessUpdate:
+      type: object
+      properties:
+        name:         { type: string }
+        category:     { type: string }
+        description:  { type: string }
+        logo:         { type: string }
+        coverImage:   { type: string }
+        country:      { type: string }
+        city:         { type: string }
+        address:      { type: string }
+        phone:        { type: string }
+        email:        { type: string }
+        website:      { type: string }
+
+    CategoryStat:
+      type: object
+      required: [category, count]
+      properties:
+        category: { type: string }
+        count:    { type: number }
+
+    # ─── JOB ────────────────────────────────────────────────────────────────
+    Job:
+      type: object
+      required: [id, title, category, country, city, type, salary, postedById, createdAt]
+      properties:
+        id:           { type: number }
+        title:        { type: string }
+        category:     { type: string }
+        description:  { type: ["string", "null"] }
+        requirements: { type: ["string", "null"] }
+        country:      { type: string }
+        city:         { type: string }
+        type:         { type: string, enum: [fulltime, parttime, freelance, internship] }
+        salary:       { type: ["string", "null"] }
+        companyName:  { type: ["string", "null"] }
+        companyLogo:  { type: ["string", "null"] }
+        featured:     { type: boolean }
+        active:       { type: boolean }
+        postedById:   { type: number }
+        createdAt:    { type: string }
+
+    JobInput:
+      type: object
+      required: [title, category, country, city, type]
+      properties:
+        title:        { type: string }
+        category:     { type: string }
+        description:  { type: string }
+        requirements: { type: string }
+        country:      { type: string }
+        city:         { type: string }
+        type:         { type: string, enum: [fulltime, parttime, freelance, internship] }
+        salary:       { type: string }
+        companyName:  { type: string }
+        companyLogo:  { type: string }
+
+    JobUpdate:
+      type: object
+      properties:
+        title:        { type: string }
+        category:     { type: string }
+        description:  { type: string }
+        requirements: { type: string }
+        country:      { type: string }
+        city:         { type: string }
+        type:         { type: string, enum: [fulltime, parttime, freelance, internship] }
+        salary:       { type: string }
+        companyName:  { type: string }
+        companyLogo:  { type: string }
+        active:       { type: boolean }
+
+    # ─── REAL ESTATE ────────────────────────────────────────────────────────
+    RealEstate:
+      type: object
+      required: [id, title, type, country, city, price, currency, rooms, area, ownerId, createdAt]
+      properties:
+        id:           { type: number }
+        title:        { type: string }
+        type:         { type: string, enum: [rent, sale] }
+        propertyType: { type: string, enum: [apartment, house, villa, office, land, other] }
+        description:  { type: ["string", "null"] }
+        country:      { type: string }
+        city:         { type: string }
+        district:     { type: ["string", "null"] }
+        address:      { type: ["string", "null"] }
+        price:        { type: number }
+        currency:     { type: string, enum: [EUR, TRY, USD, GBP] }
+        rooms:        { type: number }
+        area:         { type: number }
+        floor:        { type: ["number", "null"] }
+        images:       { type: array, items: { type: string } }
+        features:     { type: array, items: { type: string } }
+        featured:     { type: boolean }
+        ownerId:      { type: number }
+        createdAt:    { type: string }
+
+    RealEstateInput:
+      type: object
+      required: [title, type, country, city, price, currency, rooms, area]
+      properties:
+        title:        { type: string }
+        type:         { type: string, enum: [rent, sale] }
+        propertyType: { type: string, enum: [apartment, house, villa, office, land, other] }
+        description:  { type: string }
+        country:      { type: string }
+        city:         { type: string }
+        district:     { type: string }
+        address:      { type: string }
+        price:        { type: number }
+        currency:     { type: string, enum: [EUR, TRY, USD, GBP] }
+        rooms:        { type: number }
+        area:         { type: number }
+        floor:        { type: number }
+        images:       { type: array, items: { type: string } }
+        features:     { type: array, items: { type: string } }
+
+    RealEstateUpdate:
+      type: object
+      properties:
+        title:        { type: string }
+        description:  { type: string }
+        price:        { type: number }
+        currency:     { type: string, enum: [EUR, TRY, USD, GBP] }
+        images:       { type: array, items: { type: string } }
+        features:     { type: array, items: { type: string } }
+
+    # ─── VEHICLE ────────────────────────────────────────────────────────────
+    Vehicle:
+      type: object
+      required: [id, title, make, model, year, type, country, city, price, currency, ownerId, createdAt]
+      properties:
+        id:           { type: number }
+        title:        { type: string }
+        make:         { type: string }
+        model:        { type: string }
+        year:         { type: number }
+        type:         { type: string, enum: [car, truck, motorcycle, van, other] }
+        description:  { type: ["string", "null"] }
+        country:      { type: string }
+        city:         { type: string }
+        price:        { type: number }
+        currency:     { type: string, enum: [EUR, TRY, USD, GBP] }
+        mileage:      { type: ["number", "null"] }
+        fuelType:     { type: ["string", "null"] }
+        transmission: { type: ["string", "null"] }
+        color:        { type: ["string", "null"] }
+        images:       { type: array, items: { type: string } }
+        featured:     { type: boolean }
+        ownerId:      { type: number }
+        createdAt:    { type: string }
+
+    VehicleInput:
+      type: object
+      required: [title, make, model, year, type, country, city, price, currency]
+      properties:
+        title:        { type: string }
+        make:         { type: string }
+        model:        { type: string }
+        year:         { type: number }
+        type:         { type: string, enum: [car, truck, motorcycle, van, other] }
+        description:  { type: string }
+        country:      { type: string }
+        city:         { type: string }
+        price:        { type: number }
+        currency:     { type: string, enum: [EUR, TRY, USD, GBP] }
+        mileage:      { type: number }
+        fuelType:     { type: string }
+        transmission: { type: string }
+        color:        { type: string }
+        images:       { type: array, items: { type: string } }
+
+    VehicleUpdate:
+      type: object
+      properties:
+        title:        { type: string }
+        description:  { type: string }
+        price:        { type: number }
+        currency:     { type: string, enum: [EUR, TRY, USD, GBP] }
+        images:       { type: array, items: { type: string } }
+
+    # ─── MARKETPLACE ────────────────────────────────────────────────────────
+    MarketplaceItem:
+      type: object
+      required: [id, title, category, country, city, price, currency, condition, sellerId, createdAt]
+      properties:
+        id:          { type: number }
+        title:       { type: string }
+        category:    { type: string }
+        description: { type: ["string", "null"] }
+        country:     { type: string }
+        city:        { type: string }
+        price:       { type: number }
+        currency:    { type: string, enum: [EUR, TRY, USD, GBP] }
+        condition:   { type: string, enum: [new, likenew, good, fair, poor] }
+        images:      { type: array, items: { type: string } }
+        featured:    { type: boolean }
+        sold:        { type: boolean }
+        sellerId:    { type: number }
+        createdAt:   { type: string }
+
+    MarketplaceItemInput:
+      type: object
+      required: [title, category, country, city, price, currency, condition]
+      properties:
+        title:       { type: string }
+        category:    { type: string }
+        description: { type: string }
+        country:     { type: string }
+        city:        { type: string }
+        price:       { type: number }
+        currency:    { type: string, enum: [EUR, TRY, USD, GBP] }
+        condition:   { type: string, enum: [new, likenew, good, fair, poor] }
+        images:      { type: array, items: { type: string } }
+
+    MarketplaceItemUpdate:
+      type: object
+      properties:
+        title:       { type: string }
+        description: { type: string }
+        price:       { type: number }
+        images:      { type: array, items: { type: string } }
+        sold:        { type: boolean }
+
+    # ─── MESSAGING ──────────────────────────────────────────────────────────
+    Conversation:
+      type: object
+      required: [id, participants, lastMessage, updatedAt]
+      properties:
+        id:           { type: number }
+        participants: { type: array, items: { $ref: "#/components/schemas/User" } }
+        lastMessage:  { type: ["string", "null"] }
+        unreadCount:  { type: number }
+        updatedAt:    { type: string }
+
+    ConversationInput:
+      type: object
+      required: [recipientId]
+      properties:
+        recipientId:   { type: number }
+        initialMessage: { type: string }
+
+    Message:
+      type: object
+      required: [id, conversationId, senderId, content, createdAt]
+      properties:
+        id:             { type: number }
+        conversationId: { type: number }
+        senderId:       { type: number }
+        content:        { type: string }
+        read:           { type: boolean }
+        createdAt:      { type: string }
+
+    MessageInput:
+      type: object
+      required: [content]
+      properties:
+        content: { type: string }
+
+    # ─── NOTIFICATION ───────────────────────────────────────────────────────
+    Notification:
+      type: object
+      required: [id, userId, type, title, body, read, createdAt]
+      properties:
+        id:        { type: number }
+        userId:    { type: number }
+        type:      { type: string }
+        title:     { type: string }
+        body:      { type: string }
+        link:      { type: ["string", "null"] }
+        read:      { type: boolean }
+        createdAt: { type: string }
+
+    # ─── WALLET ─────────────────────────────────────────────────────────────
+    Wallet:
+      type: object
+      required: [id, userId, balance, currency]
+      properties:
+        id:       { type: number }
+        userId:   { type: number }
+        balance:  { type: number }
+        currency: { type: string }
+
+    Transaction:
+      type: object
+      required: [id, walletId, type, amount, currency, description, createdAt]
+      properties:
+        id:          { type: number }
+        walletId:    { type: number }
+        type:        { type: string, enum: [topup, payment, refund, reward] }
+        amount:      { type: number }
+        currency:    { type: string }
+        description: { type: string }
+        status:      { type: string, enum: [pending, completed, failed] }
+        createdAt:   { type: string }
+
+    TransactionInput:
+      type: object
+      required: [amount, currency, type, description]
+      properties:
+        amount:      { type: number }
+        currency:    { type: string }
+        type:        { type: string, enum: [topup, payment, refund, reward] }
+        description: { type: string }
+
+    # ─── FAVORITES ──────────────────────────────────────────────────────────
+    Favorite:
+      type: object
+      required: [id, userId, itemType, itemId, createdAt]
+      properties:
+        id:        { type: number }
+        userId:    { type: number }
+        itemType:  { type: string, enum: [business, job, realestate, vehicle, marketplace] }
+        itemId:    { type: number }
+        createdAt: { type: string }
+
+    FavoriteInput:
+      type: object
+      required: [itemType, itemId]
+      properties:
+        itemType: { type: string, enum: [business, job, realestate, vehicle, marketplace] }
+        itemId:   { type: number }
+
+    # ─── KIDS ───────────────────────────────────────────────────────────────
+    KidsResource:
+      type: object
+      required: [id, title, category, ageGroup, language, createdAt]
+      properties:
+        id:          { type: number }
+        title:       { type: string }
+        category:    { type: string, enum: [education, event, health, activity, story, other] }
+        description: { type: ["string", "null"] }
+        ageGroup:    { type: string, enum: [toddler, preschool, school, teen] }
+        language:    { type: string, enum: [tr, de, both] }
+        imageUrl:    { type: ["string", "null"] }
+        link:        { type: ["string", "null"] }
+        featured:    { type: boolean }
+        createdAt:   { type: string }
+
+    KidsResourceInput:
+      type: object
+      required: [title, category, ageGroup, language]
+      properties:
+        title:       { type: string }
+        category:    { type: string, enum: [education, event, health, activity, story, other] }
+        description: { type: string }
+        ageGroup:    { type: string, enum: [toddler, preschool, school, teen] }
+        language:    { type: string, enum: [tr, de, both] }
+        imageUrl:    { type: string }
+        link:        { type: string }
+
+    # ─── GUIDE ──────────────────────────────────────────────────────────────
+    GuideCategory:
+      type: object
+      required: [id, title, slug, description, icon]
+      properties:
+        id:          { type: number }
+        title:       { type: string }
+        slug:        { type: string }
+        description: { type: string }
+        icon:        { type: string }
+        articleCount: { type: number }
+
+    GuideArticle:
+      type: object
+      required: [id, title, categoryId, content, language, createdAt]
+      properties:
+        id:          { type: number }
+        title:       { type: string }
+        categoryId:  { type: number }
+        summary:     { type: ["string", "null"] }
+        content:     { type: string }
+        language:    { type: string, enum: [tr, de, both] }
+        tags:        { type: array, items: { type: string } }
+        createdAt:   { type: string }
+
+    # ─── AI ─────────────────────────────────────────────────────────────────
+    AiChatInput:
+      type: object
+      required: [message]
+      properties:
+        message:    { type: string }
+        language:   { type: string, enum: [tr, de] }
+        context:    { type: string }
+
+    AiReply:
+      type: object
+      required: [reply, language]
+      properties:
+        reply:      { type: string }
+        language:   { type: string }
+        suggestions: { type: array, items: { type: string } }
+
+    AiMessage:
+      type: object
+      required: [id, userId, role, content, createdAt]
+      properties:
+        id:        { type: number }
+        userId:    { type: number }
+        role:      { type: string, enum: [user, assistant] }
+        content:   { type: string }
+        language:  { type: string }
+        createdAt: { type: string }
+
+    # ─── ADMIN ──────────────────────────────────────────────────────────────
+    AdminStats:
+      type: object
+      required: [totalUsers, totalBusinesses, totalJobs, totalListings, totalRevenue, activeUsers, newUsersToday]
+      properties:
+        totalUsers:      { type: number }
+        totalBusinesses: { type: number }
+        totalJobs:       { type: number }
+        totalListings:   { type: number }
+        totalRevenue:    { type: number }
+        activeUsers:     { type: number }
+        newUsersToday:   { type: number }
+        usersByCountry:  { type: array, items: { $ref: "#/components/schemas/CategoryStat" } }
+        listingsByType:  { type: array, items: { $ref: "#/components/schemas/CategoryStat" } }
+
+    AdminUserUpdate:
+      type: object
+      properties:
+        role:    { type: string, enum: [user, business, admin] }
+        banned:  { type: boolean }
+        verified: { type: boolean }
+
+    ActivityItem:
+      type: object
+      required: [id, type, description, userId, createdAt]
+      properties:
+        id:          { type: number }
+        type:        { type: string }
+        description: { type: string }
+        userId:      { type: number }
+        userName:    { type: string }
+        createdAt:   { type: string }
+
+    # ─── SEARCH & DASHBOARD ─────────────────────────────────────────────────
+    SearchResults:
+      type: object
+      required: [businesses, jobs, realEstate, vehicles, marketplace]
+      properties:
+        businesses:  { type: array, items: { $ref: "#/components/schemas/Business" } }
+        jobs:        { type: array, items: { $ref: "#/components/schemas/Job" } }
+        realEstate:  { type: array, items: { $ref: "#/components/schemas/RealEstate" } }
+        vehicles:    { type: array, items: { $ref: "#/components/schemas/Vehicle" } }
+        marketplace: { type: array, items: { $ref: "#/components/schemas/MarketplaceItem" } }
+
+    DashboardSummary:
+      type: object
+      required: [featuredBusinesses, latestJobs, featuredRealEstate, featuredVehicles, featuredItems, kidsResources, stats]
+      properties:
+        featuredBusinesses: { type: array, items: { $ref: "#/components/schemas/Business" } }
+        latestJobs:          { type: array, items: { $ref: "#/components/schemas/Job" } }
+        featuredRealEstate:  { type: array, items: { $ref: "#/components/schemas/RealEstate" } }
+        featuredVehicles:    { type: array, items: { $ref: "#/components/schemas/Vehicle" } }
+        featuredItems:       { type: array, items: { $ref: "#/components/schemas/MarketplaceItem" } }
+        kidsResources:       { type: array, items: { $ref: "#/components/schemas/KidsResource" } }
+        stats:
+          type: object
+          required: [totalUsers, totalBusinesses, totalJobs]
+          properties:
+            totalUsers:      { type: number }
+            totalBusinesses: { type: number }
+            totalJobs:       { type: number }
