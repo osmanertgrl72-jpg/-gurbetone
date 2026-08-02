@@ -94,8 +94,15 @@ interface CalcState {
 // ══════════════════════════════════════════════════════════════════════════════
 // TAB 1 — Dashboard
 // ══════════════════════════════════════════════════════════════════════════════
-function DashboardTab({ calc }: { calc: CalcState }) {
+function DashboardTab({ calc, setActiveTab }: { calc: CalcState; setActiveTab: (t: TabId) => void }) {
   const r = useMemo(() => calcNetSalary(calc.gross, calc.taxClass, calc.kirchensteuer, calc.hasChildren, calc.state), [calc]);
+
+  // Vacation quick calc (default: 24 days contract, 10 used, employed since start of year)
+  const now = new Date();
+  const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 1).getTime()) / 86_400_000) + 1;
+  const vacRemaining = Math.max(0, Math.floor((24 / 365) * dayOfYear) - 10);
+  // Refund estimate with €3.500 Werbungskosten
+  const refundEst = Math.max(0, (3500 - 1230) * (r.taxRate / 100));
   const pieData = [
     { name: "Net Maaş",          value: +r.net.toFixed(2),        color: C.net       },
     { name: "Emeklilik (RV)",    value: +r.rente.toFixed(2),      color: C.rente     },
@@ -136,12 +143,63 @@ function DashboardTab({ calc }: { calc: CalcState }) {
         <div className="h-1" style={{ background:"linear-gradient(90deg,#F0B429,#FBBF24,#F0B429)" }} />
       </div>
 
+      {/* 4 Quick-access feature cards */}
+      <div className="grid grid-cols-2 gap-3">
+        {/* Net Maaş */}
+        <button onClick={() => setActiveTab("calculator")}
+          className="rounded-2xl p-4 text-left shadow-sm border bg-card hover:shadow-md transition-shadow group">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xl">💶</span>
+            <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+          </div>
+          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Net Maaş</p>
+          <p className="text-2xl font-extrabold text-primary leading-none">{fmt(r.net)}</p>
+          <p className="text-[11px] text-muted-foreground mt-1">Steuerklasse {calc.taxClass} · aylık</p>
+        </button>
+
+        {/* Brüt Maaş */}
+        <button onClick={() => setActiveTab("calculator")}
+          className="rounded-2xl p-4 text-left shadow-sm border bg-card hover:shadow-md transition-shadow group">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xl">💰</span>
+            <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+          </div>
+          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Brüt Maaş</p>
+          <p className="text-2xl font-extrabold text-foreground leading-none">{fmt(r.gross)}</p>
+          <p className="text-[11px] text-muted-foreground mt-1">{fmt(r.grossAnnual)} yıllık</p>
+        </button>
+
+        {/* Vergi İadesi */}
+        <button onClick={() => setActiveTab("taxes")}
+          className="rounded-2xl p-4 text-left shadow-sm border bg-amber-50 dark:bg-amber-900/10 hover:shadow-md transition-shadow group">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xl">💸</span>
+            <ChevronRight className="w-4 h-4 text-amber-500 group-hover:text-amber-600 transition-colors" />
+          </div>
+          <p className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider mb-1">Vergi İadesi</p>
+          <p className="text-2xl font-extrabold text-amber-600 leading-none">{fmtDec(refundEst)}</p>
+          <p className="text-[11px] text-amber-600/70 mt-1">Tahmini · Detay →</p>
+        </button>
+
+        {/* İzin Hesaplama */}
+        <button onClick={() => setActiveTab("vacation")}
+          className="rounded-2xl p-4 text-left shadow-sm border bg-emerald-50 dark:bg-emerald-900/10 hover:shadow-md transition-shadow group">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xl">🏖️</span>
+            <ChevronRight className="w-4 h-4 text-emerald-500 group-hover:text-emerald-600 transition-colors" />
+          </div>
+          <p className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider mb-1">İzin Bakiye</p>
+          <p className="text-2xl font-extrabold text-emerald-600 leading-none">{vacRemaining} gün</p>
+          <p className="text-[11px] text-emerald-600/70 mt-1">Kalan · {new Date().getFullYear()}</p>
+        </button>
+      </div>
+
       {/* Stats grid */}
       <div className="grid grid-cols-2 gap-3">
-        <StatCard label="Brüt Maaş"   value={fmt(r.gross)}        sub="Aylık"  icon={<Euro className="w-4 h-4"/>}     accent />
-        <StatCard label="Toplam Kesinti" value={fmt(r.totalDeductions)} sub={pct(r.effectiveRate)+" oran"} icon={<ArrowDownRight className="w-4 h-4"/>} />
+        <StatCard label="Toplam Kesinti" value={fmt(r.totalDeductions)} sub={pct(r.effectiveRate)+" oran"} icon={<ArrowDownRight className="w-4 h-4"/>} accent />
         <StatCard label="Vergi Toplamı"  value={fmtDec(r.taxTotal)} sub="LSt+Soli+Kirche" icon={<BarChart2 className="w-4 h-4"/>} />
         <StatCard label="Sosyal Sigorta" value={fmtDec(r.svTotal)}  sub="RV+KV+PV+AV"     icon={<PiggyBank className="w-4 h-4"/>} />
+        <StatCard label="Saatlik Brüt"  value={`€${(r.gross / ((40*52)/12)).toFixed(2)}`} sub="40 sa/hafta"  icon={<Clock className="w-4 h-4"/>} />
       </div>
 
       {/* Donut + breakdown */}
@@ -985,7 +1043,7 @@ export default function MaasHesaplama() {
 
       {/* ── Tab Content ─────────────────────────────────── */}
       <div className="flex-1 px-4 py-4 pb-28 animate-in fade-in duration-300">
-        {activeTab === "dashboard"   && <DashboardTab  calc={calc} />}
+        {activeTab === "dashboard"   && <DashboardTab  calc={calc} setActiveTab={setActiveTab} />}
         {activeTab === "calculator"  && <CalculatorTab calc={calc} setCalc={setCalc} />}
         {activeTab === "overtime"    && <OvertimeTab   calc={calc} />}
         {activeTab === "vacation"    && <VacationTab />}

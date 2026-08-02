@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link } from "wouter";
 import { useGetBusinesses } from "@workspace/api-client-react";
 import { 
-  Search, Filter, MapPin, Star, Store, ChevronLeft
+  Search, Filter, MapPin, Star, Store, ChevronLeft, Phone, Navigation
 } from "lucide-react";
 
 export default function BusinessesPage() {
@@ -61,38 +61,59 @@ export default function BusinessesPage() {
           ))
         ) : businesses && businesses.length > 0 ? (
           businesses.map(biz => (
-            <Link key={biz.id} href={`/isletmeler/${biz.id}`} className="flex gap-4 p-4 bg-background border rounded-2xl shadow-sm hover:shadow-md transition-shadow group">
-              <div className="w-20 h-20 bg-muted rounded-xl overflow-hidden shrink-0 relative">
-                {biz.logo ? (
-                  <img src={biz.logo} alt={biz.name} className="w-full h-full object-cover" />
+            <div key={biz.id} className="bg-background border rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+              {/* Tappable info area */}
+              <Link href={`/isletmeler/${biz.id}`} className="flex gap-4 p-4 group">
+                <div className="w-20 h-20 bg-muted rounded-xl overflow-hidden shrink-0 relative">
+                  {biz.logo ? (
+                    <img src={biz.logo} alt={biz.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <Store className="w-8 h-8 absolute inset-0 m-auto text-muted-foreground/50" />
+                  )}
+                  {biz.featured && (
+                    <div className="absolute top-0 left-0 w-full h-1 bg-secondary" />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0 py-0.5">
+                  <div className="flex justify-between items-start mb-1">
+                    <h3 className="font-bold text-base line-clamp-1 group-hover:text-primary transition-colors pr-2">{biz.name}</h3>
+                    {biz.rating && (
+                      <div className="flex items-center gap-0.5 shrink-0 bg-secondary/10 px-1.5 py-0.5 rounded">
+                        <Star className="w-3 h-3 fill-secondary text-secondary" />
+                        <span className="text-[10px] font-extrabold">{biz.rating}</span>
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2 font-medium">
+                    <MapPin className="w-3 h-3" /> {biz.city}, {biz.country}
+                  </p>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[10px] font-bold bg-muted px-2 py-1 rounded-md text-foreground/70">{biz.category}</span>
+                    {biz.verified && (
+                      <span className="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-1 rounded-md">Onaylı</span>
+                    )}
+                  </div>
+                </div>
+              </Link>
+              {/* Action buttons — separate from the Link to avoid nested <a> */}
+              <div className="flex gap-2 px-4 pb-4">
+                {(biz as any).phone ? (
+                  <a href={`tel:${(biz as any).phone}`}
+                    className="flex items-center gap-1.5 flex-1 justify-center py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl text-xs font-bold transition-colors">
+                    <Phone className="w-3.5 h-3.5" />Ara
+                  </a>
                 ) : (
-                  <Store className="w-8 h-8 absolute inset-0 m-auto text-muted-foreground/50" />
+                  <button className="flex items-center gap-1.5 flex-1 justify-center py-2 bg-primary/10 text-primary rounded-xl text-xs font-bold opacity-40 cursor-default">
+                    <Phone className="w-3.5 h-3.5" />Ara
+                  </button>
                 )}
-                {biz.featured && (
-                  <div className="absolute top-0 left-0 w-full h-1 bg-secondary"></div>
-                )}
+                <a href={`https://maps.google.com/?q=${encodeURIComponent(biz.name + ' ' + biz.city)}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 flex-1 justify-center py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold transition-colors">
+                  <Navigation className="w-3.5 h-3.5" />Yol Tarifi
+                </a>
               </div>
-              <div className="flex-1 min-w-0 py-0.5">
-                <div className="flex justify-between items-start mb-1">
-                  <h3 className="font-bold text-base line-clamp-1 group-hover:text-primary transition-colors pr-2">{biz.name}</h3>
-                  {biz.rating && (
-                    <div className="flex items-center gap-0.5 shrink-0 bg-secondary/10 px-1.5 py-0.5 rounded text-secondary-foreground">
-                      <Star className="w-3 h-3 fill-secondary text-secondary" />
-                      <span className="text-[10px] font-extrabold">{biz.rating}</span>
-                    </div>
-                  )}
-                </div>
-                <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2 font-medium">
-                  <MapPin className="w-3 h-3" /> {biz.city}, {biz.country}
-                </p>
-                <div className="flex gap-2">
-                  <span className="text-[10px] font-bold bg-muted px-2 py-1 rounded-md text-foreground/70">{biz.category}</span>
-                  {biz.verified && (
-                    <span className="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-1 rounded-md">Onaylı</span>
-                  )}
-                </div>
-              </div>
-            </Link>
+            </div>
           ))
         ) : (
           <div className="text-center py-12">
