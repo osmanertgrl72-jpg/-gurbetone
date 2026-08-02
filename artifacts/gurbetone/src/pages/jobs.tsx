@@ -1,155 +1,109 @@
-import { useGetJobs, getGetJobsQueryKey, Job } from "@workspace/api-client-react";
-import { useTranslation } from "@/contexts/i18n-context";
-import { useState } from "react";
+import React, { useState } from "react";
 import { Link } from "wouter";
-import { Search, MapPin, Briefcase, Clock, Building, DollarSign, ChevronRight, Filter } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useGetJobs } from "@workspace/api-client-react";
+import { 
+  Search, Filter, MapPin, Briefcase, ChevronLeft, Building2, Clock, Euro
+} from "lucide-react";
 
 export default function JobsPage() {
-  const { t } = useTranslation();
   const [search, setSearch] = useState("");
-  const [city, setCity] = useState("");
-  const [type, setType] = useState<string>("");
-
-  const { data: jobs, isLoading } = useGetJobs(
-    { search, city, type: type || undefined },
-    { query: { queryKey: getGetJobsQueryKey({ search, city, type: type || undefined }) } }
-  );
-
-  const jobTypes = [
-    { value: "", label: "Tümü" },
-    { value: "fulltime", label: "Tam Zamanlı" },
-    { value: "parttime", label: "Yarı Zamanlı" },
-    { value: "freelance", label: "Serbest/Freelance" },
-    { value: "internship", label: "Staj" },
-  ];
+  const { data: jobs, isLoading } = useGetJobs();
 
   return (
-    <div className="min-h-screen bg-muted/20 pb-20">
-      <div className="bg-card border-b">
-        <div className="container mx-auto px-4 py-12">
-          <h1 className="text-4xl font-bold font-display mb-4">{t("nav.jobs")}</h1>
-          <p className="text-muted-foreground max-w-2xl text-lg">
-            Almanya genelinde Türk ve Alman firmalarındaki kariyer fırsatlarını bulun.
-          </p>
-
-          <div className="mt-8 flex flex-col lg:flex-row gap-4">
-            <div className="flex flex-col sm:flex-row gap-3 flex-1">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <input 
-                  type="text"
-                  placeholder="Pozisyon, yetenek veya şirket..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-full h-12 pl-10 pr-4 rounded-xl border bg-background focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                />
-              </div>
-              <div className="relative flex-1 sm:max-w-[240px]">
-                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <input 
-                  type="text"
-                  placeholder="Şehir"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className="w-full h-12 pl-10 pr-4 rounded-xl border bg-background focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                />
-              </div>
+    <div className="flex flex-col w-full min-h-screen bg-muted/20">
+      {/* Header */}
+      <div className="bg-background pt-4 pb-4 px-6 border-b sticky top-0 z-10">
+        <div className="flex items-center gap-3 mb-4">
+          <Link href="/" className="p-2 -ml-2 bg-muted rounded-full text-foreground hover:bg-muted/80 transition-colors">
+            <ChevronLeft className="w-5 h-5" />
+          </Link>
+          <h1 className="text-xl font-extrabold">İş İlanları</h1>
+        </div>
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+              <Search className="w-4 h-4 text-muted-foreground" />
             </div>
-            
-            <div className="flex gap-2 overflow-x-auto pb-2 lg:pb-0 scrollbar-none items-center">
-              {jobTypes.map(jt => (
-                <Button 
-                  key={jt.value}
-                  variant={type === jt.value ? "default" : "outline"} 
-                  onClick={() => setType(jt.value)}
-                  className="rounded-xl shrink-0 h-12 bg-background"
-                >
-                  {jt.label}
-                </Button>
-              ))}
-            </div>
+            <input 
+              type="text" 
+              placeholder="Pozisyon, şirket..." 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full bg-muted/50 text-foreground h-11 pl-10 pr-4 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm font-medium"
+            />
           </div>
+          <button className="w-11 h-11 bg-primary text-primary-foreground rounded-xl flex items-center justify-center shrink-0 shadow-sm">
+            <Filter className="w-5 h-5" />
+          </button>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 mt-8">
-         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-semibold">
-            {isLoading ? "İlanlar Yükleniyor..." : `${jobs?.length || 0} İş İlanı`}
-          </h2>
-          <Button variant="outline" size="sm" className="flex items-center gap-2">
-            <Filter className="w-4 h-4" /> Filtrele
-          </Button>
-        </div>
+      {/* Filters (Horizontal) */}
+      <div className="px-6 py-4 flex gap-2 overflow-x-auto scrollbar-hide -mx-6 px-6">
+        {['Tümü', 'Tam Zamanlı', 'Yarı Zamanlı', 'Freelance', 'Staj'].map((cat, i) => (
+          <button key={cat} className={`px-4 py-1.5 rounded-full text-xs font-bold shrink-0 transition-colors ${i === 0 ? 'bg-foreground text-background shadow-sm' : 'bg-background border text-muted-foreground hover:bg-muted'}`}>
+            {cat}
+          </button>
+        ))}
+      </div>
 
+      {/* Content */}
+      <div className="px-6 pb-8 space-y-4">
         {isLoading ? (
-          <div className="space-y-4">
-            {[1,2,3,4].map(i => <div key={i} className="h-[120px] bg-card border rounded-2xl animate-pulse" />)}
-          </div>
-        ) : jobs?.length === 0 ? (
-           <div className="text-center py-20 bg-card border rounded-2xl">
-            <Briefcase className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-xl font-bold mb-2">İlan Bulunamadı</h3>
-            <p className="text-muted-foreground">Farklı arama kriterleri deneyin.</p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {jobs?.map((job) => (
-              <Link key={job.id} href={`/isler/${job.id}`} className="block group">
-                <div className="bg-card border rounded-2xl p-5 hover-elevate transition-all flex flex-col md:flex-row gap-6 items-start md:items-center">
-                  
-                  <div className="flex-1 flex gap-5 w-full">
-                    <div className="w-16 h-16 rounded-xl bg-muted border flex items-center justify-center shrink-0 overflow-hidden bg-white">
-                      {job.companyLogo ? (
-                        <img src={job.companyLogo} alt={job.companyName || ""} className="w-full h-full object-contain p-1" />
-                      ) : (
-                        <Building className="w-8 h-8 text-muted-foreground" />
-                      )}
-                    </div>
-                    
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-sm font-medium text-primary">{job.companyName}</span>
-                        {job.featured && (
-                          <span className="px-2 py-0.5 rounded bg-secondary/10 text-secondary text-xs font-bold">
-                            ÖNE ÇIKAN
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="font-bold text-xl mb-3 group-hover:text-primary transition-colors truncate">
-                        {job.title}
-                      </h3>
-                      
-                      <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-sm text-muted-foreground">
-                        <div className="flex items-center gap-1.5">
-                          <MapPin className="w-4 h-4" /> {job.city}, {job.country}
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Briefcase className="w-4 h-4" /> 
-                          {jobTypes.find(t => t.value === job.type)?.label || job.type}
-                        </div>
-                        {job.salary && (
-                          <div className="flex items-center gap-1.5">
-                            <DollarSign className="w-4 h-4" /> {job.salary}
-                          </div>
-                        )}
-                        <div className="flex items-center gap-1.5 ml-auto md:ml-0">
-                           <Clock className="w-4 h-4" />
-                           {new Date(job.createdAt).toLocaleDateString('tr-TR')}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="shrink-0 w-full md:w-auto mt-4 md:mt-0">
-                    <Button variant="secondary" className="w-full md:w-auto rounded-xl shadow-none font-medium">
-                      İlanı Gör
-                    </Button>
-                  </div>
+          [1,2,3,4].map(i => (
+            <div key={i} className="flex flex-col gap-3 p-5 bg-background border rounded-2xl">
+              <div className="flex gap-4">
+                <div className="w-12 h-12 bg-muted animate-pulse rounded-xl"></div>
+                <div className="flex-1 space-y-2 pt-1">
+                  <div className="w-3/4 h-4 bg-muted animate-pulse rounded-md"></div>
+                  <div className="w-1/2 h-3 bg-muted animate-pulse rounded-md"></div>
                 </div>
-              </Link>
-            ))}
+              </div>
+              <div className="w-full h-8 bg-muted animate-pulse rounded-lg mt-2"></div>
+            </div>
+          ))
+        ) : jobs && jobs.length > 0 ? (
+          jobs.map(job => (
+            <Link key={job.id} href={`/isler/${job.id}`} className="block p-5 bg-background border rounded-2xl shadow-sm hover:shadow-md transition-shadow group">
+              <div className="flex gap-4 mb-4">
+                <div className="w-14 h-14 bg-muted/50 rounded-xl overflow-hidden shrink-0 flex items-center justify-center">
+                  {job.companyLogo ? (
+                    <img src={job.companyLogo} alt={job.companyName || ''} className="w-full h-full object-contain p-2" />
+                  ) : (
+                    <Building2 className="w-6 h-6 text-muted-foreground" />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-bold text-base line-clamp-1 group-hover:text-primary transition-colors pr-2">{job.title}</h3>
+                  <p className="text-sm font-medium text-foreground/80 mt-0.5 line-clamp-1">{job.companyName}</p>
+                </div>
+              </div>
+              
+              <div className="flex flex-wrap gap-2 mb-4">
+                <span className="flex items-center gap-1 text-[11px] font-bold bg-muted px-2.5 py-1 rounded-md text-foreground/80">
+                  <MapPin className="w-3 h-3" /> {job.city}
+                </span>
+                <span className="flex items-center gap-1 text-[11px] font-bold bg-green-100 text-green-700 px-2.5 py-1 rounded-md">
+                  <Clock className="w-3 h-3" /> {job.type}
+                </span>
+                {job.salary && (
+                  <span className="flex items-center gap-1 text-[11px] font-bold bg-secondary/20 text-secondary-foreground px-2.5 py-1 rounded-md">
+                    <Euro className="w-3 h-3" /> {job.salary}
+                  </span>
+                )}
+              </div>
+              <div className="text-xs text-muted-foreground font-medium">
+                {new Date(job.createdAt).toLocaleDateString('tr-TR')} tarihinde yayınlandı
+              </div>
+            </Link>
+          ))
+        ) : (
+          <div className="text-center py-12">
+            <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+              <Briefcase className="w-8 h-8 text-muted-foreground" />
+            </div>
+            <h3 className="font-bold text-lg mb-1">İş İlanı Bulunamadı</h3>
+            <p className="text-sm text-muted-foreground">Arama kriterlerinize uygun sonuç yok.</p>
           </div>
         )}
       </div>

@@ -1,154 +1,112 @@
-import { useGetRealEstateListings, getGetRealEstateListingsQueryKey, RealEstate } from "@workspace/api-client-react";
-import { useTranslation } from "@/contexts/i18n-context";
-import { useState } from "react";
+import React, { useState } from "react";
 import { Link } from "wouter";
-import { Search, MapPin, Home as HomeIcon, Maximize, Bed, Filter, Euro } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useGetRealEstateListings } from "@workspace/api-client-react";
+import { 
+  Search, Filter, MapPin, ChevronLeft, Home as HomeIcon, Map
+} from "lucide-react";
 
 export default function RealEstatePage() {
-  const { t } = useTranslation();
-  const [type, setType] = useState<string>("");
-  const [city, setCity] = useState("");
-
-  const { data: listings, isLoading } = useGetRealEstateListings(
-    { type: type || undefined, city },
-    { query: { queryKey: getGetRealEstateListingsQueryKey({ type: type || undefined, city }) } }
-  );
+  const [search, setSearch] = useState("");
+  const { data: listings, isLoading } = useGetRealEstateListings();
 
   return (
-    <div className="min-h-screen bg-muted/20 pb-20">
-      <div className="bg-card border-b">
-        <div className="container mx-auto px-4 py-12">
-          <h1 className="text-4xl font-bold font-display mb-4">{t("nav.realestate")}</h1>
-          <p className="text-muted-foreground max-w-2xl text-lg">
-            Kiralık veya satılık ev, daire, ofis ve arsalar.
-          </p>
-
-          <div className="mt-8 flex flex-col md:flex-row gap-4">
-             <div className="flex gap-2">
-                <Button 
-                  variant={type === "" ? "default" : "outline"} 
-                  onClick={() => setType("")}
-                  className="rounded-xl h-12 px-6 bg-background"
-                >
-                  Tümü
-                </Button>
-                <Button 
-                  variant={type === "rent" ? "default" : "outline"} 
-                  onClick={() => setType("rent")}
-                  className="rounded-xl h-12 px-6 bg-background"
-                >
-                  Kiralık
-                </Button>
-                <Button 
-                  variant={type === "sale" ? "default" : "outline"} 
-                  onClick={() => setType("sale")}
-                  className="rounded-xl h-12 px-6 bg-background"
-                >
-                  Satılık
-                </Button>
-            </div>
-            
-            <div className="flex flex-1 gap-2">
-               <div className="relative flex-1">
-                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <input 
-                  type="text"
-                  placeholder="Şehir veya Bölge"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className="w-full h-12 pl-10 pr-4 rounded-xl border bg-background focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                />
-              </div>
-              <Button className="h-12 px-8 rounded-xl font-medium shrink-0">
-                Ara
-              </Button>
-            </div>
+    <div className="flex flex-col w-full min-h-screen bg-muted/20">
+      {/* Header */}
+      <div className="bg-background pt-4 pb-4 px-6 border-b sticky top-0 z-10">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <Link href="/" className="p-2 -ml-2 bg-muted rounded-full text-foreground hover:bg-muted/80 transition-colors">
+              <ChevronLeft className="w-5 h-5" />
+            </Link>
+            <h1 className="text-xl font-extrabold">Emlak</h1>
           </div>
+          <button className="flex items-center gap-1.5 text-sm font-bold text-primary bg-primary/10 px-3 py-1.5 rounded-full">
+            <Map className="w-4 h-4" /> Harita
+          </button>
+        </div>
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+              <Search className="w-4 h-4 text-muted-foreground" />
+            </div>
+            <input 
+              type="text" 
+              placeholder="Şehir, ilçe veya kelime..." 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full bg-muted/50 text-foreground h-11 pl-10 pr-4 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm font-medium"
+            />
+          </div>
+          <button className="w-11 h-11 bg-primary text-primary-foreground rounded-xl flex items-center justify-center shrink-0 shadow-sm">
+            <Filter className="w-5 h-5" />
+          </button>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 mt-8">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-semibold">
-            {isLoading ? "Yükleniyor..." : `${listings?.length || 0} İlan`}
-          </h2>
-          <Button variant="outline" size="sm" className="flex items-center gap-2">
-            <Filter className="w-4 h-4" /> Detaylı Filtre
-          </Button>
-        </div>
+      {/* Filters (Horizontal) */}
+      <div className="px-6 py-4 flex gap-2 overflow-x-auto scrollbar-hide -mx-6 px-6 bg-background border-b">
+        {['Tümü', 'Kiralık', 'Satılık', 'Daire', 'Müstakil', 'Oda'].map((cat, i) => (
+          <button key={cat} className={`px-4 py-1.5 rounded-full text-xs font-bold shrink-0 transition-colors ${i === 0 ? 'bg-foreground text-background shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}>
+            {cat}
+          </button>
+        ))}
+      </div>
 
+      {/* Content */}
+      <div className="px-6 py-6 space-y-5">
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {[1,2,3,4,5,6].map(i => <div key={i} className="h-[360px] bg-card border rounded-2xl animate-pulse" />)}
-          </div>
-        ) : listings?.length === 0 ? (
-          <div className="text-center py-20 bg-card border rounded-2xl">
-            <HomeIcon className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-xl font-bold mb-2">İlan Bulunamadı</h3>
-            <p className="text-muted-foreground">Farklı arama kriterleri deneyin.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {listings?.map((item) => (
-              <Link key={item.id} href={`/emlak/${item.id}`} className="group">
-                <div className="bg-card border rounded-2xl overflow-hidden hover-elevate transition-all duration-300 h-full flex flex-col">
-                  
-                  <div className="aspect-[4/3] relative bg-muted overflow-hidden">
-                    {item.images?.[0] ? (
-                      <img src={item.images[0]} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                        <HomeIcon className="w-12 h-12 opacity-20" />
-                      </div>
-                    )}
-                    
-                    <div className="absolute top-3 left-3 flex gap-2">
-                      <div className="bg-background/95 backdrop-blur px-2.5 py-1 rounded-md text-xs font-bold shadow-sm uppercase tracking-wide">
-                        {item.type === 'rent' ? 'Kiralık' : 'Satılık'}
-                      </div>
-                      {item.featured && (
-                        <div className="bg-secondary text-secondary-foreground px-2.5 py-1 rounded-md text-xs font-bold shadow-sm uppercase tracking-wide">
-                          Öne Çıkan
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div className="absolute bottom-3 right-3 bg-background/95 backdrop-blur px-3 py-1.5 rounded-lg font-bold text-primary shadow-sm flex items-center gap-1">
-                      <Euro className="w-4 h-4" />
-                      {item.price.toLocaleString()} 
-                      {item.type === 'rent' ? <span className="text-xs text-muted-foreground font-normal">/ay</span> : ''}
-                    </div>
-                  </div>
-                  
-                  <div className="p-5 flex-1 flex flex-col">
-                    <div className="flex items-center text-sm text-muted-foreground gap-1 mb-2">
-                      <MapPin className="w-4 h-4" />
-                      <span className="line-clamp-1">{item.district ? `${item.district}, ` : ''}{item.city}</span>
-                    </div>
-                    
-                    <h3 className="font-bold text-lg mb-4 group-hover:text-primary transition-colors line-clamp-2">
-                      {item.title}
-                    </h3>
-                    
-                    <div className="grid grid-cols-2 gap-3 mt-auto pt-4 border-t">
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
-                          <Bed className="w-4 h-4 text-foreground" />
-                        </div>
-                        <span className="font-medium text-foreground">{item.rooms}</span> Oda
-                      </div>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
-                          <Maximize className="w-4 h-4 text-foreground" />
-                        </div>
-                        <span className="font-medium text-foreground">{item.area}</span> m²
-                      </div>
-                    </div>
+          [1,2,3].map(i => (
+            <div key={i} className="bg-background border rounded-3xl overflow-hidden shadow-sm">
+              <div className="h-48 bg-muted animate-pulse"></div>
+              <div className="p-4 space-y-2">
+                <div className="w-3/4 h-5 bg-muted animate-pulse rounded-md"></div>
+                <div className="w-1/2 h-4 bg-muted animate-pulse rounded-md"></div>
+              </div>
+            </div>
+          ))
+        ) : listings && listings.length > 0 ? (
+          listings.map(estate => (
+            <Link key={estate.id} href={`/emlak/${estate.id}`} className="block bg-background border rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group">
+              <div className="h-56 bg-muted relative">
+                {estate.images && estate.images[0] ? (
+                  <img src={estate.images[0]} alt={estate.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                ) : (
+                  <HomeIcon className="w-12 h-12 absolute inset-0 m-auto text-muted-foreground/30" />
+                )}
+                <div className="absolute top-3 left-3 bg-secondary text-secondary-foreground text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm">
+                  {estate.type === 'rent' ? 'Kiralık' : 'Satılık'}
+                </div>
+                <button className="absolute top-3 right-3 w-8 h-8 bg-background/50 backdrop-blur rounded-full flex items-center justify-center">
+                  <div className="w-4 h-4 rounded-full border-2 border-foreground"></div>
+                </button>
+              </div>
+              <div className="p-4">
+                <div className="flex justify-between items-start mb-2">
+                  <h3 className="font-bold text-base line-clamp-1 group-hover:text-primary transition-colors pr-2">{estate.title}</h3>
+                  <div className="text-lg font-extrabold text-primary shrink-0">
+                    {estate.price.toLocaleString()} {estate.currency === 'EUR' ? '€' : estate.currency}
                   </div>
                 </div>
-              </Link>
-            ))}
+                <p className="text-xs text-muted-foreground flex items-center gap-1 mb-3 font-medium">
+                  <MapPin className="w-3 h-3" /> {estate.district ? `${estate.district}, ` : ''}{estate.city}
+                </p>
+                <div className="flex items-center gap-3 text-xs font-bold text-foreground bg-muted/50 p-2.5 rounded-xl justify-around">
+                  <span className="flex flex-col items-center"><span className="text-muted-foreground text-[10px]">Oda</span>{estate.rooms}</span>
+                  <div className="w-px h-6 bg-border"></div>
+                  <span className="flex flex-col items-center"><span className="text-muted-foreground text-[10px]">Alan</span>{estate.area} m²</span>
+                  <div className="w-px h-6 bg-border"></div>
+                  <span className="flex flex-col items-center"><span className="text-muted-foreground text-[10px]">Kat</span>{estate.floor !== null ? estate.floor : '-'}</span>
+                </div>
+              </div>
+            </Link>
+          ))
+        ) : (
+          <div className="text-center py-12">
+            <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+              <HomeIcon className="w-8 h-8 text-muted-foreground" />
+            </div>
+            <h3 className="font-bold text-lg mb-1">İlan Bulunamadı</h3>
+            <p className="text-sm text-muted-foreground">Arama kriterlerinize uygun emlak ilanı yok.</p>
           </div>
         )}
       </div>

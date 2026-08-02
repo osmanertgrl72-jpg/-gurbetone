@@ -1,167 +1,106 @@
-import { useGetBusinesses, getGetBusinessesQueryKey, Business } from "@workspace/api-client-react";
-import { useTranslation } from "@/contexts/i18n-context";
-import { useState } from "react";
+import React, { useState } from "react";
 import { Link } from "wouter";
-import { Search, MapPin, Star, Filter, Store, Phone, Globe, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useGetBusinesses } from "@workspace/api-client-react";
+import { 
+  Search, Filter, MapPin, Star, Store, ChevronLeft
+} from "lucide-react";
 
 export default function BusinessesPage() {
-  const { t } = useTranslation();
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
-  const [city, setCity] = useState("");
-
-  const { data: businesses, isLoading } = useGetBusinesses(
-    { search, category, city },
-    { query: { queryKey: getGetBusinessesQueryKey({ search, category, city }) } }
-  );
-
-  const categories = [
-    "Restoran", "Market", "Kuaför", "Avukat", "Doktor", "Tamirci", "Tesisatçı", "Muhasebe"
-  ];
+  const { data: businesses, isLoading } = useGetBusinesses();
 
   return (
-    <div className="min-h-screen bg-muted/20 pb-20">
+    <div className="flex flex-col w-full min-h-screen bg-muted/20">
       {/* Header */}
-      <div className="bg-card border-b">
-        <div className="container mx-auto px-4 py-12">
-          <h1 className="text-4xl font-bold font-display mb-4">{t("nav.businesses")}</h1>
-          <p className="text-muted-foreground max-w-2xl text-lg">
-            Almanya'daki Türk işletmelerini, restoranları, doktorları ve servis sağlayıcıları keşfedin.
-          </p>
-
-          <div className="mt-8 flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input 
-                type="text"
-                placeholder="İşletme adı veya hizmet ara..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full h-12 pl-10 pr-4 rounded-xl border bg-background focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-              />
+      <div className="bg-background pt-4 pb-4 px-6 border-b sticky top-0 z-10">
+        <div className="flex items-center gap-3 mb-4">
+          <Link href="/" className="p-2 -ml-2 bg-muted rounded-full text-foreground hover:bg-muted/80 transition-colors">
+            <ChevronLeft className="w-5 h-5" />
+          </Link>
+          <h1 className="text-xl font-extrabold">İşletmeler</h1>
+        </div>
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+              <Search className="w-4 h-4 text-muted-foreground" />
             </div>
-            <div className="relative flex-1 sm:max-w-xs">
-              <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input 
-                type="text"
-                placeholder="Şehir (örn: Berlin)"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="w-full h-12 pl-10 pr-4 rounded-xl border bg-background focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-              />
-            </div>
-            <Button className="h-12 px-8 rounded-xl font-medium" onClick={() => {}}>Ara</Button>
+            <input 
+              type="text" 
+              placeholder="İşletme ara..." 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full bg-muted/50 text-foreground h-11 pl-10 pr-4 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm font-medium"
+            />
           </div>
-
-          {/* Categories */}
-          <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-            <Button 
-              variant={category === "" ? "default" : "outline"} 
-              onClick={() => setCategory("")}
-              className="rounded-full shrink-0"
-            >
-              Tümü
-            </Button>
-            {categories.map(c => (
-              <Button 
-                key={c}
-                variant={category === c ? "default" : "outline"} 
-                onClick={() => setCategory(c)}
-                className="rounded-full shrink-0 bg-background"
-              >
-                {c}
-              </Button>
-            ))}
-          </div>
+          <button className="w-11 h-11 bg-primary text-primary-foreground rounded-xl flex items-center justify-center shrink-0 shadow-sm">
+            <Filter className="w-5 h-5" />
+          </button>
         </div>
       </div>
 
-      {/* Content */}
-      <div className="container mx-auto px-4 mt-8">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-semibold">
-            {isLoading ? "Yükleniyor..." : `${businesses?.length || 0} İşletme Bulundu`}
-          </h2>
-          <Button variant="outline" size="sm" className="flex items-center gap-2">
-            <Filter className="w-4 h-4" /> Sırala
-          </Button>
-        </div>
+      {/* Filters (Horizontal) */}
+      <div className="px-6 py-4 flex gap-2 overflow-x-auto scrollbar-hide -mx-6 px-6">
+        {['Tümü', 'Restoran', 'Market', 'Kuaför', 'Sağlık', 'Hizmet'].map((cat, i) => (
+          <button key={cat} className={`px-4 py-1.5 rounded-full text-xs font-bold shrink-0 transition-colors ${i === 0 ? 'bg-foreground text-background shadow-sm' : 'bg-background border text-muted-foreground hover:bg-muted'}`}>
+            {cat}
+          </button>
+        ))}
+      </div>
 
+      {/* Content */}
+      <div className="px-6 pb-8 space-y-4">
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1,2,3,4,5,6].map(i => <div key={i} className="h-[300px] bg-card border rounded-2xl animate-pulse" />)}
-          </div>
-        ) : businesses?.length === 0 ? (
-          <div className="text-center py-20 bg-card border rounded-2xl">
-            <Store className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-xl font-bold mb-2">İşletme Bulunamadı</h3>
-            <p className="text-muted-foreground">Farklı arama kriterleri deneyin.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {businesses?.map((business) => (
-              <Link key={business.id} href={`/isletmeler/${business.id}`} className="group">
-                <div className="bg-card border rounded-2xl overflow-hidden hover-elevate transition-all duration-300 h-full flex flex-col relative">
-                  {business.featured && (
-                    <div className="absolute top-4 right-4 z-10 bg-secondary text-secondary-foreground text-xs font-bold px-2 py-1 rounded shadow-sm">
-                      ÖNE ÇIKAN
+          [1,2,3,4,5].map(i => (
+            <div key={i} className="flex gap-4 p-4 bg-background border rounded-2xl">
+              <div className="w-16 h-16 bg-muted animate-pulse rounded-xl"></div>
+              <div className="flex-1 space-y-2">
+                <div className="w-2/3 h-4 bg-muted animate-pulse rounded-md"></div>
+                <div className="w-1/2 h-3 bg-muted animate-pulse rounded-md"></div>
+              </div>
+            </div>
+          ))
+        ) : businesses && businesses.length > 0 ? (
+          businesses.map(biz => (
+            <Link key={biz.id} href={`/isletmeler/${biz.id}`} className="flex gap-4 p-4 bg-background border rounded-2xl shadow-sm hover:shadow-md transition-shadow group">
+              <div className="w-20 h-20 bg-muted rounded-xl overflow-hidden shrink-0 relative">
+                {biz.logo ? (
+                  <img src={biz.logo} alt={biz.name} className="w-full h-full object-cover" />
+                ) : (
+                  <Store className="w-8 h-8 absolute inset-0 m-auto text-muted-foreground/50" />
+                )}
+                {biz.featured && (
+                  <div className="absolute top-0 left-0 w-full h-1 bg-secondary"></div>
+                )}
+              </div>
+              <div className="flex-1 min-w-0 py-0.5">
+                <div className="flex justify-between items-start mb-1">
+                  <h3 className="font-bold text-base line-clamp-1 group-hover:text-primary transition-colors pr-2">{biz.name}</h3>
+                  {biz.rating && (
+                    <div className="flex items-center gap-0.5 shrink-0 bg-secondary/10 px-1.5 py-0.5 rounded text-secondary-foreground">
+                      <Star className="w-3 h-3 fill-secondary text-secondary" />
+                      <span className="text-[10px] font-extrabold">{biz.rating}</span>
                     </div>
                   )}
-                  
-                  <div className="h-40 bg-muted relative overflow-hidden">
-                    {business.coverImage ? (
-                      <img src={business.coverImage} alt={business.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-primary/5 text-primary/20">
-                        <Store className="w-12 h-12" />
-                      </div>
-                    )}
-                  </div>
-                  
-                  <div className="p-5 flex-1 flex flex-col relative pt-8">
-                    {/* Logo overlapping the cover */}
-                    <div className="absolute -top-10 left-5 w-16 h-16 bg-card rounded-xl border-4 border-card shadow-md overflow-hidden flex items-center justify-center">
-                      {business.logo ? (
-                        <img src={business.logo} alt={business.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <Store className="w-8 h-8 text-muted-foreground" />
-                      )}
-                    </div>
-
-                    <div className="flex justify-between items-start mb-2">
-                      <div className="text-sm font-medium text-primary uppercase tracking-wider">{business.category}</div>
-                      {business.rating && (
-                        <div className="flex items-center gap-1 text-sm font-bold">
-                          <Star className="w-4 h-4 fill-secondary text-secondary" />
-                          {business.rating} <span className="text-muted-foreground font-normal text-xs">({business.reviewCount})</span>
-                        </div>
-                      )}
-                    </div>
-                    
-                    <h3 className="font-bold text-xl mb-2 group-hover:text-primary transition-colors line-clamp-1">{business.name}</h3>
-                    
-                    <div className="space-y-2 mt-auto text-sm text-muted-foreground">
-                      <div className="flex items-center gap-2">
-                        <MapPin className="w-4 h-4 shrink-0" />
-                        <span className="line-clamp-1">{business.address || `${business.city}, ${business.country}`}</span>
-                      </div>
-                      {business.phone && (
-                        <div className="flex items-center gap-2">
-                          <Phone className="w-4 h-4 shrink-0" />
-                          <span>{business.phone}</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  
-                  <div className="px-5 py-4 border-t bg-muted/10 flex justify-between items-center mt-auto">
-                    <span className="text-sm font-medium text-primary">Profili İncele</span>
-                    <ChevronRight className="w-4 h-4 text-primary" />
-                  </div>
                 </div>
-              </Link>
-            ))}
+                <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2 font-medium">
+                  <MapPin className="w-3 h-3" /> {biz.city}, {biz.country}
+                </p>
+                <div className="flex gap-2">
+                  <span className="text-[10px] font-bold bg-muted px-2 py-1 rounded-md text-foreground/70">{biz.category}</span>
+                  {biz.verified && (
+                    <span className="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-1 rounded-md">Onaylı</span>
+                  )}
+                </div>
+              </div>
+            </Link>
+          ))
+        ) : (
+          <div className="text-center py-12">
+            <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+              <Store className="w-8 h-8 text-muted-foreground" />
+            </div>
+            <h3 className="font-bold text-lg mb-1">İşletme Bulunamadı</h3>
+            <p className="text-sm text-muted-foreground">Arama kriterlerinize uygun sonuç yok.</p>
           </div>
         )}
       </div>

@@ -1,70 +1,41 @@
-import { useGetGuideCategories, getGetGuideCategoriesQueryKey } from "@workspace/api-client-react";
-import { useTranslation } from "@/contexts/i18n-context";
+import React from "react";
 import { Link } from "wouter";
-import { BookOpen, FileText, ChevronRight, Info } from "lucide-react";
+import { useTranslation } from "@/contexts/i18n-context";
 
 export default function GuidePage() {
   const { t } = useTranslation();
   
-  const { data: categories, isLoading } = useGetGuideCategories(
-    { query: { queryKey: getGetGuideCategoriesQueryKey() } }
-  );
+  const categories = [
+    { id: 'vize', title: 'Vize & Oturum', icon: '🛂', count: 12 },
+    { id: 'ev', title: 'Ev Bulma Rehberi', icon: '🏠', count: 8 },
+    { id: 'saglik', title: 'Sağlık Sistemi', icon: '🏥', count: 15 },
+    { id: 'egitim', title: 'Eğitim & Okul', icon: '📚', count: 10 },
+    { id: 'finans', title: 'Banka & Vergi', icon: '💶', count: 7 },
+    { id: 'ehliyet', title: 'Ehliyet & Araç', icon: '🚗', count: 6 },
+  ];
 
   return (
-    <div className="min-h-screen bg-muted/20 pb-20">
-      <div className="bg-card border-b">
-        <div className="container mx-auto px-4 py-16">
-          <div className="max-w-3xl">
-            <h1 className="text-4xl md:text-5xl font-bold font-display mb-6">{t("nav.guide")}</h1>
-            <p className="text-muted-foreground text-xl leading-relaxed">
-              Gümrük kuralları, vize işlemleri, Türkiye'ye araç götürme ve Almanya'daki resmi süreçler hakkında kapsamlı, güncel rehberler.
-            </p>
-          </div>
-        </div>
+    <div className="flex flex-col w-full min-h-screen bg-muted/20">
+      <div className="bg-primary text-primary-foreground pt-12 pb-20 px-6 rounded-b-[40px] shadow-lg">
+        <h1 className="text-3xl font-extrabold mb-2">Almanya<br/>Rehberi</h1>
+        <p className="text-primary-foreground/80 text-sm font-medium">Bürokrasiden eğitime her konuda bilmeniz gerekenler.</p>
       </div>
 
-      <div className="container mx-auto px-4 mt-12">
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {[1,2,3,4].map(i => <div key={i} className="h-40 bg-card rounded-2xl animate-pulse" />)}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {categories?.map((cat) => (
-              <Link key={cat.id} href={`/rehber/${cat.slug}`} className="group">
-                <div className="bg-card border p-6 rounded-2xl hover-elevate transition-all h-full flex items-start gap-6">
-                  <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
-                    <BookOpen className="w-8 h-8 text-primary group-hover:text-white" />
-                  </div>
-                  <div className="flex-1">
-                    <h2 className="text-2xl font-bold mb-2 group-hover:text-primary transition-colors">{cat.title}</h2>
-                    <p className="text-muted-foreground mb-4 leading-relaxed">{cat.description}</p>
-                    <div className="flex items-center justify-between text-sm font-medium text-primary">
-                      <span className="flex items-center gap-1.5"><FileText className="w-4 h-4" /> {cat.articleCount || 0} Makale</span>
-                      <span className="flex items-center group-hover:translate-x-1 transition-transform">İncele <ChevronRight className="w-4 h-4" /></span>
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-
-        <div className="mt-16 bg-accent rounded-3xl p-8 md:p-12 text-accent-foreground flex flex-col md:flex-row items-center gap-8 justify-between relative overflow-hidden">
-          <div className="absolute right-0 top-0 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
-          <div className="max-w-2xl relative z-10">
-            <h3 className="text-3xl font-bold font-display mb-4">Soru Sorun, Anında Cevap Alın</h3>
-            <p className="text-accent-foreground/80 text-lg mb-6">
-              Rehberde bulamadığınız soruları AI Asistanımıza sorabilirsiniz. Kanunlar, prosedürler ve pratik bilgiler için her zaman yanınızda.
-            </p>
-            <Link href="/asistan" className="inline-flex items-center gap-2 bg-white text-accent px-6 py-3 rounded-xl font-bold hover:bg-white/90 transition-colors">
-              AI Asistan'a Git <ChevronRight className="w-5 h-5" />
-            </Link>
-          </div>
-          <div className="w-32 h-32 bg-white/10 rounded-full flex items-center justify-center shrink-0 relative z-10">
-             <Info className="w-16 h-16 text-white" />
-          </div>
-        </div>
+      <div className="px-6 -mt-10 pb-8 space-y-4">
+        {categories.map(cat => (
+          <Link key={cat.id} href={`/rehber/${cat.id}/1`} className="flex items-center p-4 bg-background border rounded-2xl shadow-sm hover:shadow-md transition-shadow group">
+            <div className="w-14 h-14 bg-muted/50 rounded-xl flex items-center justify-center text-2xl shrink-0 group-hover:bg-primary/10 transition-colors">
+              {cat.icon}
+            </div>
+            <div className="flex-1 px-4">
+              <h3 className="font-bold text-base text-foreground group-hover:text-primary transition-colors">{cat.title}</h3>
+              <p className="text-xs text-muted-foreground font-medium">{cat.count} Makale</p>
+            </div>
+            <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </div>
+          </Link>
+        ))}
       </div>
     </div>
   );
