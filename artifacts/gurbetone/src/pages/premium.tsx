@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Link } from "wouter";
-import { ChevronLeft, CheckCircle, Star, Zap, Building2, Crown, TrendingUp, Users, Euro } from "lucide-react";
+import { ChevronLeft, CheckCircle, Star, Zap, Building2, Crown, TrendingUp, Users, Euro, Loader2 } from "lucide-react";
+
+const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") || "";
 
 // ── Pricing Tiers ─────────────────────────────────────────────────────────────
 const TIERS = [
@@ -102,9 +104,30 @@ const REVENUE_SCENARIOS = [
   { users:2000, premium:300, biz:80, monthly: (300*4.99 + 80*29.99).toFixed(0) },
 ];
 
+async function startCheckout(tier: string) {
+  const res = await fetch(`${BASE}/api/whop/checkout`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tier }),
+  });
+  const data = await res.json() as { checkout_url?: string; error?: string };
+  if (data.checkout_url) {
+    window.location.href = data.checkout_url;
+  } else {
+    alert(data.error ?? "Ödeme sayfası oluşturulamadı. Lütfen tekrar deneyin.");
+  }
+}
+
 export default function PremiumPage() {
   const [selectedTier, setSelectedTier] = useState("premium");
   const [billingAnnual, setBillingAnnual] = useState(false);
+  const [loading, setLoading] = useState<string | null>(null);
+
+  async function handleCheckout(tier: string) {
+    setLoading(tier);
+    try { await startCheckout(tier); }
+    finally { setLoading(null); }
+  }
 
   const annualDiscount = 0.2; // 20% off annual
 
@@ -187,8 +210,12 @@ export default function PremiumPage() {
                 </div>
                 {tier.id !== "free" && (
                   <div className="px-4 pb-4">
-                    <button className={`w-full py-3 rounded-xl font-extrabold text-sm transition-all ${isSelected ? "bg-primary text-primary-foreground shadow-md" : "bg-muted text-foreground"}`}>
-                      {tier.id === "premium" ? "Premium'a Başla" : "İşletme Planını Al"}
+                    <button
+                      onClick={() => handleCheckout(tier.id)}
+                      disabled={!!loading}
+                      className={`w-full py-3 rounded-xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 ${isSelected ? "bg-primary text-primary-foreground shadow-md" : "bg-muted text-foreground"} disabled:opacity-60`}>
+                      {loading === tier.id && <Loader2 className="w-4 h-4 animate-spin"/>}
+                      {tier.id === "premium" ? "Premium'a Başla →" : "İşletme Planını Al →"}
                     </button>
                   </div>
                 )}

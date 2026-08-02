@@ -16,9 +16,11 @@ import guideRouter from "./guide";
 import aiRouter from "./ai";
 import adminRouter from "./admin";
 import searchRouter from "./search";
+import whopRouter from "./whop";
 
 const router: IRouter = Router();
 
+router.use('/whop', whopRouter);
 router.use(healthRouter);
 router.use(authRouter);
 router.use(usersRouter);
