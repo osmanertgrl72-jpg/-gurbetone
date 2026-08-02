@@ -35,6 +35,7 @@ import WalletPage from '@/pages/wallet';
 import NotificationsPage from '@/pages/notifications';
 import SettingsPage from '@/pages/settings';
 import AdminDashboard from '@/pages/admin';
+import SilaYoluPage from '@/pages/sila-yolu';
 
 const queryClient = new QueryClient();
 
@@ -64,6 +65,7 @@ function Router() {
         <Route path="/bildirimler" component={NotificationsPage} />
         <Route path="/ayarlar" component={SettingsPage} />
         <Route path="/admin" component={AdminDashboard} />
+        <Route path="/sila-yolu" component={SilaYoluPage} />
         <Route path="/giris">
            {() => <AuthPage mode="login" />}
         </Route>

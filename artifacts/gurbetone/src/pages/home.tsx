@@ -4,11 +4,12 @@ import { useTranslation } from "@/contexts/i18n-context";
 import { useGetDashboardSummary } from "@workspace/api-client-react";
 import { 
   Search, Store, Briefcase, Home as HomeIcon, Car, ShoppingBag, 
-  Baby, BookOpen, Bot, Star, MapPin, ChevronRight, Euro
+  Baby, BookOpen, Bot, Star, MapPin, ChevronRight, Euro, Navigation
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const CATEGORIES = [
+  { id: 'sila-yolu', emoji: '🛣️', color: 'bg-blue-600 text-white', label: 'Sıla Yolu', href: '/sila-yolu', featured: true },
   { id: 'isletmeler', icon: Store, color: 'bg-blue-100 text-blue-600', label: 'İşletmeler', href: '/isletmeler' },
   { id: 'isler', icon: Briefcase, color: 'bg-amber-100 text-amber-600', label: 'İş İlanları', href: '/isler' },
   { id: 'emlak', icon: HomeIcon, color: 'bg-emerald-100 text-emerald-600', label: 'Emlak', href: '/emlak' },
@@ -48,14 +49,24 @@ export default function Home() {
       <div className="mt-8 px-6">
         <h2 className="text-lg font-bold mb-4">Kategoriler</h2>
         <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6 snap-x">
-          {CATEGORIES.map(cat => (
-            <Link key={cat.id} href={cat.href} className="snap-start shrink-0 flex flex-col items-center gap-2 group">
-              <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${cat.color} shadow-sm group-hover:scale-105 transition-transform duration-300`}>
-                <cat.icon className="w-7 h-7" />
-              </div>
-              <span className="text-[11px] font-bold text-foreground/80">{cat.label}</span>
-            </Link>
-          ))}
+          {CATEGORIES.map(cat => {
+            const IconComp = (cat as any).icon;
+            const emoji = (cat as any).emoji;
+            return (
+              <Link key={cat.id} href={cat.href} className="snap-start shrink-0 flex flex-col items-center gap-2 group">
+                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${cat.color} shadow-sm group-hover:scale-105 transition-transform duration-300 relative`}>
+                  {emoji
+                    ? <span className="text-2xl">{emoji}</span>
+                    : IconComp ? <IconComp className="w-7 h-7" /> : null
+                  }
+                  {(cat as any).featured && (
+                    <span className="absolute -top-1.5 -right-1.5 text-[8px] font-extrabold bg-secondary text-secondary-foreground px-1.5 py-0.5 rounded-full shadow">YENİ</span>
+                  )}
+                </div>
+                <span className="text-[11px] font-bold text-foreground/80 text-center leading-tight">{cat.label}</span>
+              </Link>
+            );
+          })}
         </div>
       </div>
 
