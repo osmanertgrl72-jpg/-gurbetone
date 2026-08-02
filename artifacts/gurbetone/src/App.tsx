@@ -42,6 +42,8 @@ import PremiumSuccessPage from '@/pages/premium-success';
 import DestekPage from '@/pages/destek';
 import DestekBasariliPage from '@/pages/destek-basarili';
 import DestekcilarPage from '@/pages/destekcilar';
+import OdemeGecmisiPage from '@/pages/odeme-gecmisi';
+import OdemeBasariliPage from '@/pages/odeme-basarili';
 
 const queryClient = new QueryClient();
 
@@ -78,6 +80,8 @@ function Router() {
         <Route path="/destek" component={DestekPage} />
         <Route path="/destek/basarili" component={DestekBasariliPage} />
         <Route path="/destekcilar" component={DestekcilarPage} />
+        <Route path="/odeme-gecmisi" component={OdemeGecmisiPage} />
+        <Route path="/odeme/basarili" component={OdemeBasariliPage} />
         <Route path="/giris">
            {() => <AuthPage mode="login" />}
         </Route>

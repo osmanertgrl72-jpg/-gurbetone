@@ -18,11 +18,13 @@ import adminRouter from "./admin";
 import searchRouter from "./search";
 import whopRouter from "./whop";
 import supportRouter from "./support";
+import paymentsRouter from "./payments";
 
 const router: IRouter = Router();
 
 router.use('/whop', whopRouter);
 router.use(supportRouter);
+router.use(paymentsRouter);
 router.use(healthRouter);
 router.use(authRouter);
 router.use(usersRouter);

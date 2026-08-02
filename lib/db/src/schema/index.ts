@@ -12,3 +12,4 @@ export * from "./kids";
 export * from "./guide";
 export * from "./ai";
 export * from "./support";
+export * from "./payments";
