@@ -68,7 +68,10 @@ export default function BusinessesPage() {
                   {biz.logo ? (
                     <img src={biz.logo} alt={biz.name} className="w-full h-full object-cover" />
                   ) : (
-                    <Store className="w-8 h-8 absolute inset-0 m-auto text-muted-foreground/50" />
+                    <div className="w-full h-full flex items-center justify-center"
+                      style={{background:`linear-gradient(135deg, hsl(${(biz.name.charCodeAt(0)*7)%360},55%,35%) 0%, hsl(${(biz.name.charCodeAt(0)*7+40)%360},60%,45%) 100%)`}}>
+                      <span className="text-white text-2xl font-extrabold">{biz.name.charAt(0).toUpperCase()}</span>
+                    </div>
                   )}
                   {biz.featured && (
                     <div className="absolute top-0 left-0 w-full h-1 bg-secondary" />

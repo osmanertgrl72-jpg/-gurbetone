@@ -67,11 +67,17 @@ export default function RealEstatePage() {
         ) : listings && listings.length > 0 ? (
           listings.map(estate => (
             <Link key={estate.id} href={`/emlak/${estate.id}`} className="block bg-background border rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group">
-              <div className="h-56 bg-muted relative">
+              <div className="h-56 bg-muted relative overflow-hidden">
                 {estate.images && estate.images[0] ? (
                   <img src={estate.images[0]} alt={estate.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 ) : (
-                  <HomeIcon className="w-12 h-12 absolute inset-0 m-auto text-muted-foreground/30" />
+                  <div className="w-full h-full flex flex-col items-center justify-center"
+                    style={{background: estate.type === 'rent'
+                      ? 'linear-gradient(135deg,#1B3A7A 0%,#2d5fc4 100%)'
+                      : 'linear-gradient(135deg,#065f46 0%,#059669 100%)'}}>
+                    <HomeIcon className="w-14 h-14 text-white/30 mb-2" />
+                    <span className="text-white/50 text-xs font-bold">{estate.city}</span>
+                  </div>
                 )}
                 <div className="absolute top-3 left-3 bg-secondary text-secondary-foreground text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm">
                   {estate.type === 'rent' ? 'Kiralık' : 'Satılık'}

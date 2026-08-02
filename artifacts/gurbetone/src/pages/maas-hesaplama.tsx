@@ -1197,7 +1197,7 @@ export default function MaasHesaplama() {
             </div>
           </div>
           <p className="text-[10px] font-extrabold tracking-widest text-secondary uppercase mb-1">Maaş & Vergi Merkezi</p>
-          <h1 className="text-2xl font-extrabold text-white mb-1">Salary & Tax Center</h1>
+          <h1 className="text-2xl font-extrabold text-white mb-1">Maaş & Vergi Merkezi</h1>
           <p className="text-white/50 text-xs mb-5">Almanya için kapsamlı maaş analizi</p>
 
           {/* Quick stats */}
