@@ -11,3 +11,4 @@ export * from "./favorites";
 export * from "./kids";
 export * from "./guide";
 export * from "./ai";
+export * from "./support";

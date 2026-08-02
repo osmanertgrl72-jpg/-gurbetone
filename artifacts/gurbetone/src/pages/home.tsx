@@ -210,6 +210,25 @@ export default function Home() {
             </section>
           )}
 
+          {/* Destek Ol Banner */}
+          <section className="px-6 pb-2">
+            <Link href="/destek"
+              className="flex items-center gap-3.5 p-4 rounded-2xl shadow-md overflow-hidden relative group"
+              style={{background:"linear-gradient(135deg,#7f1d1d,#be123c)"}}>
+              <div className="absolute inset-0 opacity-5" style={{backgroundImage:"radial-gradient(circle at 1px 1px, white 1px, transparent 0)",backgroundSize:"20px 20px"}}/>
+              <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                <span className="text-xl">❤️</span>
+              </div>
+              <div className="flex-1 relative">
+                <p className="font-extrabold text-white text-sm">GurbetOne'a Destek Ol</p>
+                <p className="text-white/60 text-[11px]">Topluluğumuzun büyümesine katkı sağla</p>
+              </div>
+              <div className="shrink-0 relative">
+                <span className="text-xs font-extrabold text-white/90 bg-white/20 px-3 py-1.5 rounded-xl">€5'den başlar</span>
+              </div>
+            </Link>
+          </section>
+
           {/* Premium Banner */}
           <section className="px-6 pb-2">
             <Link href="/premium"

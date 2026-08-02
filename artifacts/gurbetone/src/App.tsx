@@ -39,6 +39,9 @@ import SilaYoluPage from '@/pages/sila-yolu';
 import MaasHesaplama from '@/pages/maas-hesaplama';
 import PremiumPage from '@/pages/premium';
 import PremiumSuccessPage from '@/pages/premium-success';
+import DestekPage from '@/pages/destek';
+import DestekBasariliPage from '@/pages/destek-basarili';
+import DestekcilarPage from '@/pages/destekcilar';
 
 const queryClient = new QueryClient();
 
@@ -72,6 +75,9 @@ function Router() {
         <Route path="/maas" component={MaasHesaplama} />
         <Route path="/premium" component={PremiumPage} />
         <Route path="/premium/basarili" component={PremiumSuccessPage} />
+        <Route path="/destek" component={DestekPage} />
+        <Route path="/destek/basarili" component={DestekBasariliPage} />
+        <Route path="/destekcilar" component={DestekcilarPage} />
         <Route path="/giris">
            {() => <AuthPage mode="login" />}
         </Route>
