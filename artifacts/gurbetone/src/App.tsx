@@ -37,6 +37,7 @@ import SettingsPage from '@/pages/settings';
 import AdminDashboard from '@/pages/admin';
 import SilaYoluPage from '@/pages/sila-yolu';
 import MaasHesaplama from '@/pages/maas-hesaplama';
+import PremiumPage from '@/pages/premium';
 
 const queryClient = new QueryClient();
 
@@ -68,6 +69,7 @@ function Router() {
         <Route path="/admin" component={AdminDashboard} />
         <Route path="/sila-yolu" component={SilaYoluPage} />
         <Route path="/maas" component={MaasHesaplama} />
+        <Route path="/premium" component={PremiumPage} />
         <Route path="/giris">
            {() => <AuthPage mode="login" />}
         </Route>

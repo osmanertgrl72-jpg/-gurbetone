@@ -20,12 +20,12 @@ const RECENT_LISTINGS = [
 const CATEGORIES = [
   { id: 'sila-yolu', emoji: '🛣️', color: 'bg-blue-600 text-white', label: 'Sıla Yolu', href: '/sila-yolu', featured: true },
   { id: 'maas', emoji: '💶', color: 'bg-amber-500 text-white', label: 'Maaş & Vergi', href: '/maas', featured: true },
+  { id: 'kids', icon: Baby, color: 'bg-pink-500 text-white', label: 'GurbetKids', href: '/kids', featured: true },
   { id: 'isletmeler', icon: Store, color: 'bg-blue-100 text-blue-600', label: 'İşletmeler', href: '/isletmeler' },
   { id: 'isler', icon: Briefcase, color: 'bg-amber-100 text-amber-600', label: 'İş İlanları', href: '/isler' },
   { id: 'emlak', icon: HomeIcon, color: 'bg-emerald-100 text-emerald-600', label: 'Emlak', href: '/emlak' },
   { id: 'araclar', icon: Car, color: 'bg-rose-100 text-rose-600', label: 'Araçlar', href: '/araclar' },
   { id: 'ikinciel', icon: ShoppingBag, color: 'bg-purple-100 text-purple-600', label: 'İkinci El', href: '/ikinciel' },
-  { id: 'kids', icon: Baby, color: 'bg-pink-100 text-pink-600', label: 'GurbetKids', href: '/kids' },
   { id: 'rehber', icon: BookOpen, color: 'bg-indigo-100 text-indigo-600', label: 'Rehber', href: '/rehber' },
   { id: 'asistan', icon: Bot, color: 'bg-sky-100 text-sky-600', label: 'Asistan', href: '/asistan' },
 ];
@@ -209,6 +209,25 @@ export default function Home() {
               </div>
             </section>
           )}
+
+          {/* Premium Banner */}
+          <section className="px-6 pb-2">
+            <Link href="/premium"
+              className="flex items-center gap-3.5 p-4 rounded-2xl shadow-md overflow-hidden relative group"
+              style={{background:"linear-gradient(135deg,#0A1628,#1B3A7A)"}}>
+              <div className="absolute inset-0 opacity-5" style={{backgroundImage:"radial-gradient(circle at 1px 1px, white 1px, transparent 0)",backgroundSize:"20px 20px"}}/>
+              <div className="w-10 h-10 rounded-xl bg-secondary/20 flex items-center justify-center shrink-0">
+                <Star className="w-5 h-5 text-secondary fill-secondary"/>
+              </div>
+              <div className="flex-1 relative">
+                <p className="font-extrabold text-white text-sm">GurbetOne Premium</p>
+                <p className="text-white/60 text-[11px]">AI analiz · Sınırsız hesaplama · Reklamsız</p>
+              </div>
+              <div className="shrink-0 relative">
+                <span className="text-xs font-extrabold text-amber-900 bg-secondary px-3 py-1.5 rounded-xl">€4,99/ay</span>
+              </div>
+            </Link>
+          </section>
 
           {/* Son Eklenen İlanlar */}
           <section className="px-6 pb-4">
