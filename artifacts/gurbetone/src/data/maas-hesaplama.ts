@@ -231,16 +231,56 @@ export const PAYROLL_TERMS = [
   { de: 'Kurzarbeitergeld',        tr: 'Kısa Çalışma Ödeneği',  def: 'Kriz döneminde azaltılmış çalışma için devlet desteği' },
 ];
 
-// ── Mock Payroll History ────────────────────────────────────────────────────────
+// ── Mock Payroll History (12 months) ──────────────────────────────────────────
 export const MOCK_PAYROLL_HISTORY = [
-  { month: 'Ağustos 2025',   gross: 4200, net: 2891, tax: 612, sv: 697 },
-  { month: 'Temmuz 2025',    gross: 4200, net: 2891, tax: 612, sv: 697 },
-  { month: 'Haziran 2025',   gross: 4200, net: 2891, tax: 612, sv: 697 },
-  { month: 'Mayıs 2025',     gross: 4200, net: 2891, tax: 612, sv: 697 },
-  { month: 'Nisan 2025',     gross: 4000, net: 2754, tax: 571, sv: 675 },
-  { month: 'Mart 2025',      gross: 4000, net: 2754, tax: 571, sv: 675 },
-  { month: 'Şubat 2025',     gross: 3800, net: 2618, tax: 527, sv: 655 },
-  { month: 'Ocak 2025',      gross: 3800, net: 2618, tax: 527, sv: 655 },
+  { month: 'Ağustos 2025',   short:'Ağu',  gross:4200, net:2891, tax:612, sv:697, ot:14 },
+  { month: 'Temmuz 2025',    short:'Tem',  gross:4200, net:2891, tax:612, sv:697, ot:18 },
+  { month: 'Haziran 2025',   short:'Haz',  gross:4200, net:2891, tax:612, sv:697, ot:10 },
+  { month: 'Mayıs 2025',     short:'May',  gross:4200, net:2891, tax:612, sv:697, ot:12 },
+  { month: 'Nisan 2025',     short:'Nis',  gross:4000, net:2754, tax:571, sv:675, ot:6  },
+  { month: 'Mart 2025',      short:'Mar',  gross:4000, net:2754, tax:571, sv:675, ot:8  },
+  { month: 'Şubat 2025',     short:'Şub',  gross:3800, net:2618, tax:527, sv:655, ot:4  },
+  { month: 'Ocak 2025',      short:'Oca',  gross:3800, net:2618, tax:527, sv:655, ot:9  },
+  { month: 'Aralık 2024',    short:'Ara',  gross:3800, net:2618, tax:527, sv:655, ot:22 },
+  { month: 'Kasım 2024',     short:'Kas',  gross:3800, net:2618, tax:527, sv:655, ot:7  },
+  { month: 'Ekim 2024',      short:'Eki',  gross:3600, net:2484, tax:490, sv:626, ot:5  },
+  { month: 'Eylül 2024',     short:'Eyl',  gross:3600, net:2484, tax:490, sv:626, ot:3  },
+];
+
+// ── Mock News Feed ─────────────────────────────────────────────────────────────
+export const MOCK_NEWS = [
+  { id:1,  title:'Asgari ücret 2025\'te €12,82\'ye yükseldi',              source:'Bundesregierung',  date:'1 Oca 2025',  tag:'Asgari Ücret', tagColor:'bg-emerald-100 text-emerald-700' },
+  { id:2,  title:'Grundfreibetrag 2025: Vergi muafiyeti €12.096\'ya çıktı', source:'Bundesfinanzministerium', date:'1 Oca 2025', tag:'Vergi',       tagColor:'bg-blue-100 text-blue-700'     },
+  { id:3,  title:'Kindergeld 2025\'te aylık €255 olarak sabit kaldı',       source:'Familienkasse',   date:'15 Oca 2025', tag:'Kindergeld',   tagColor:'bg-pink-100 text-pink-700'     },
+  { id:4,  title:'Elterngeld reformu: Yeni ebeveyn parası kuralları',       source:'BMFSFJ',          date:'20 Şub 2025', tag:'Elterngeld',   tagColor:'bg-purple-100 text-purple-700' },
+  { id:5,  title:'Rentenversicherung 2025: Prim oranı %18,6\'da sabit',     source:'DRV',             date:'1 Mar 2025',  tag:'Emeklilik',    tagColor:'bg-amber-100 text-amber-700'   },
+  { id:6,  title:'Çalışma yasasında önemli değişiklik: Uzaktan çalışma hakkı', source:'BMAS',       date:'15 Mar 2025', tag:'İş Hukuku',    tagColor:'bg-sky-100 text-sky-700'       },
+  { id:7,  title:'Steuererklärung son tarihi: 2 Haziran 2025',              source:'Finanzamt',       date:'10 Nis 2025', tag:'Vergi İadesi', tagColor:'bg-orange-100 text-orange-700' },
+  { id:8,  title:'Bürgergeld 2025: Aylık €563\'e yükseltildi',              source:'Bundesagentur',   date:'1 May 2025',  tag:'Sosyal Yardım',tagColor:'bg-rose-100 text-rose-700'     },
+];
+
+// ── Guides / Rehberler ─────────────────────────────────────────────────────────
+export const GUIDES = [
+  { id:1,  title:'Steuerklasse 1-6: Hangisi Size Uygun?',       category:'Vergi',        readMin:5,  icon:'📊' },
+  { id:2,  title:'Vergi İadesi (Steuererklärung) Nasıl Yapılır?',category:'Vergi',       readMin:8,  icon:'💸' },
+  { id:3,  title:'Kindergeld Başvurusu: Adım Adım Rehber',       category:'Aile',        readMin:6,  icon:'👶' },
+  { id:4,  title:'Elterngeld: Ebeveyn Parası Hesaplama',         category:'Aile',        readMin:7,  icon:'👨‍👩‍👧' },
+  { id:5,  title:'Arbeitslosengeld I (ALG I): Kimler Alabilir?', category:'İşsizlik',    readMin:5,  icon:'📋' },
+  { id:6,  title:'Bürgergeld (ALG II): Başvuru Koşulları',       category:'Sosyal',      readMin:6,  icon:'🏛️' },
+  { id:7,  title:'Rente: Almanya Emeklilik Sistemi Rehberi',     category:'Emeklilik',   readMin:9,  icon:'🏖️' },
+  { id:8,  title:'Krankenversicherung: Sağlık Sigortası Seçimi', category:'Sağlık',      readMin:7,  icon:'🏥' },
+  { id:9,  title:'Fazla Mesai (Überstunden) Hakları ve Ücretler',category:'İş Hukuku',  readMin:4,  icon:'⏰' },
+  { id:10, title:'Yıllık İzin Hakkı: Mindesturlaub Hesaplama',  category:'İzin',        readMin:4,  icon:'📅' },
+];
+
+// ── FAQ ─────────────────────────────────────────────────────────────────────────
+export const FAQ_ITEMS = [
+  { q:'Vergi iadem ne zaman yatar?',        a:'Steuererklärung\'ı gönderdikten sonra ortalama 4-6 hafta içinde iade yapılır. ELSTER üzerinden gönderdiyseniz 2-3 haftaya da düşebilir.' },
+  { q:'Hangi Steuerklasse bana uygun?',     a:'Bekarlar için Klasse I, tek ebeveynler için Klasse II, evliler için maaş durumuna göre Klasse III/IV veya III/V kombinasyonu uygundur.' },
+  { q:'Fazla mesai nasıl hesaplanır?',      a:'Yasal düzenlemeye göre saatlik ücretinizin %25 fazlası ödenir. Gece (23:00-06:00) %25, pazar %50, resmi tatil %125 zam uygulanır.' },
+  { q:'İzin param nasıl hesaplanır?',       a:'Aylık brüt maaşınız ÷ 21.75 (ortalama iş günü) × izin günü sayısı formülüyle hesaplanır. Bazı iş sözleşmelerinde ek izin parası da öngörülür.' },
+  { q:'Çocuk param (Kindergeld) ne zaman başlar?', a:'Başvuruyu Familienkasse\'ye yaptıktan sonra geriye dönük maksimum 6 ay ödenir. Çocuğun doğumundan itibaren başvurmanız önerilir.' },
+  { q:'Net maaşımı nasıl artırabilirim?',   a:'Steuerklasse optimizasyonu, betriebliche Altersvorsorge (BaV), Werbungskosten beyanı ve serbest çalışma giderleri vergi yükünüzü düşürebilir.' },
 ];
 
 // ── Cost of Living Data (German Cities) ───────────────────────────────────────

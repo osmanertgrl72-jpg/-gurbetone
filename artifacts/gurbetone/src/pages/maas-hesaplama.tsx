@@ -15,7 +15,7 @@ import {
   calcNetSalary, calcOvertime, calcMonthlyFromHourly, calcHourlyFromMonthly,
   TAX_CLASSES, GERMAN_STATES, PUBLIC_HOLIDAYS_2025, FAMILY_BENEFITS,
   PAYROLL_TERMS, MOCK_PAYROLL_HISTORY, COST_OF_LIVING,
-  MINDESTLOHN_2024, MINDESTLOHN_2025,
+  MINDESTLOHN_2024, MINDESTLOHN_2025, MOCK_NEWS, GUIDES, FAQ_ITEMS,
 } from "@/data/maas-hesaplama";
 
 // ── Brand palette ──────────────────────────────────────────────────────────────
@@ -25,7 +25,7 @@ const fmt = (n: number) => new Intl.NumberFormat("de-DE",{style:"currency",curre
 const fmtDec = (n: number) => new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:2}).format(n);
 const pct = (n: number) => `${n.toFixed(1)} %`;
 
-type TabId = "dashboard"|"calculator"|"overtime"|"vacation"|"taxes"|"simulation"|"payslip";
+type TabId = "dashboard"|"calculator"|"overtime"|"vacation"|"taxes"|"simulation"|"bilgi";
 const TABS: { id: TabId; icon: string; label: string }[] = [
   { id:"dashboard",   icon:"📊", label:"Dashboard"   },
   { id:"calculator",  icon:"💶", label:"Hesaplama"    },
@@ -33,7 +33,7 @@ const TABS: { id: TabId; icon: string; label: string }[] = [
   { id:"vacation",    icon:"🏖️", label:"İzin"         },
   { id:"taxes",       icon:"📋", label:"Vergi"        },
   { id:"simulation",  icon:"📈", label:"Simülasyon"   },
-  { id:"payslip",     icon:"📄", label:"Bordro"       },
+  { id:"bilgi",       icon:"📚", label:"Bilgi Merkezi"},
 ];
 
 // ── Micro components ───────────────────────────────────────────────────────────
@@ -92,160 +92,283 @@ interface CalcState {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// TAB 1 — Dashboard
+// TAB 1 — Dashboard (Full Financial Center)
 // ══════════════════════════════════════════════════════════════════════════════
 function DashboardTab({ calc, setActiveTab }: { calc: CalcState; setActiveTab: (t: TabId) => void }) {
   const r = useMemo(() => calcNetSalary(calc.gross, calc.taxClass, calc.kirchensteuer, calc.hasChildren, calc.state), [calc]);
 
-  // Vacation quick calc (default: 24 days contract, 10 used, employed since start of year)
   const now = new Date();
   const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 1).getTime()) / 86_400_000) + 1;
   const vacRemaining = Math.max(0, Math.floor((24 / 365) * dayOfYear) - 10);
-  // Refund estimate with €3.500 Werbungskosten
-  const refundEst = Math.max(0, (3500 - 1230) * (r.taxRate / 100));
+  const refundEst    = Math.max(0, (3500 - 1230) * (r.taxRate / 100));
+  const chartData    = [...MOCK_PAYROLL_HISTORY].reverse();
+  const current      = MOCK_PAYROLL_HISTORY[0];
+  const prev         = MOCK_PAYROLL_HISTORY[1];
+  const momChange    = ((current.net - prev.net) / prev.net) * 100;
+  const yearGrowth   = ((MOCK_PAYROLL_HISTORY[0].net - MOCK_PAYROLL_HISTORY[11].net) / MOCK_PAYROLL_HISTORY[11].net) * 100;
+
   const pieData = [
-    { name: "Net Maaş",          value: +r.net.toFixed(2),        color: C.net       },
-    { name: "Emeklilik (RV)",    value: +r.rente.toFixed(2),      color: C.rente     },
-    { name: "Sağlık (KV)",       value: +r.kv.toFixed(2),         color: C.kv        },
-    { name: "Bakım (PV)",        value: +r.pv.toFixed(2),         color: C.pv        },
-    { name: "İşsizlik (AV)",     value: +r.av.toFixed(2),         color: C.av        },
-    { name: "Lohnsteuer",        value: +r.lohnsteuer.toFixed(2), color: C.lohnsteuer},
-    ...(r.soli > 0.5 ? [{ name: "Soli", value: +r.soli.toFixed(2), color: C.soli }] : []),
-    ...(r.kirchen > 0.5 ? [{ name: "Kilise Vergisi", value: +r.kirchen.toFixed(2), color: "#EC4899" }] : []),
+    { name:"Net Maaş",       value:+r.net.toFixed(2),        color:C.net        },
+    { name:"Emeklilik (RV)", value:+r.rente.toFixed(2),      color:C.rente      },
+    { name:"Sağlık (KV)",    value:+r.kv.toFixed(2),         color:C.kv         },
+    { name:"Bakım (PV)",     value:+r.pv.toFixed(2),         color:C.pv         },
+    { name:"İşsizlik (AV)", value:+r.av.toFixed(2),          color:C.av         },
+    { name:"Lohnsteuer",     value:+r.lohnsteuer.toFixed(2), color:C.lohnsteuer },
+    ...(r.soli>0.5 ? [{name:"Soli",value:+r.soli.toFixed(2),color:C.soli}] : []),
   ];
 
   return (
     <div className="space-y-5">
-      {/* Hero net card */}
-      <div className="rounded-3xl overflow-hidden shadow-lg" style={{ background:"linear-gradient(135deg, #0A1628 0%, #1B3A7A 60%, #243D73 100%)" }}>
+
+      {/* ── Hero Card ──────────────────────────────────── */}
+      <div className="rounded-3xl overflow-hidden shadow-xl" style={{background:"linear-gradient(135deg,#0A1628 0%,#1B3A7A 60%,#243D73 100%)"}}>
         <div className="p-5">
-          <p className="text-white/60 text-[11px] font-bold tracking-widest uppercase mb-1">Aylık Net Maaş</p>
+          <p className="text-white/60 text-[10px] font-extrabold tracking-widest uppercase mb-1">Aylık Net Maaş</p>
           <p className="text-4xl font-extrabold text-white mb-0.5">{fmt(r.net)}</p>
-          <p className="text-white/50 text-xs">Brüt {fmt(r.gross)} · Steuerklasse {calc.taxClass} · {GERMAN_STATES.find(s=>s.code===calc.state)?.name}</p>
-          <div className="flex gap-4 mt-4">
-            <div>
-              <p className="text-white/50 text-[10px]">NET YIL</p>
-              <p className="text-white font-bold text-sm">{fmt(r.netAnnual)}</p>
-            </div>
-            <div className="w-px bg-white/10" />
-            <div>
-              <p className="text-white/50 text-[10px]">ETKİLİ VERGİ</p>
-              <p className="text-white font-bold text-sm">{pct(r.effectiveRate)}</p>
-            </div>
-            <div className="w-px bg-white/10" />
-            <div>
-              <p className="text-white/50 text-[10px]">SV TOPLAM</p>
-              <p className="text-white font-bold text-sm">{fmtDec(r.svTotal)}</p>
-            </div>
+          <p className="text-white/50 text-xs">Brüt {fmt(r.gross)} · SK{calc.taxClass} · {GERMAN_STATES.find(s=>s.code===calc.state)?.name}</p>
+          <div className="flex gap-3 mt-4 overflow-x-auto pb-1">
+            {[
+              {label:"NET YIL",    val:fmt(r.netAnnual)},
+              {label:"ETKİLİ VERGİ", val:pct(r.effectiveRate)},
+              {label:"SV TOPLAM", val:fmtDec(r.svTotal)},
+              {label:"YIL BÜYÜME",val:`+${yearGrowth.toFixed(1)}%`},
+            ].map((s,i)=>(
+              <React.Fragment key={s.label}>
+                {i>0 && <div className="w-px bg-white/10 shrink-0"/>}
+                <div className="shrink-0">
+                  <p className="text-white/50 text-[9px]">{s.label}</p>
+                  <p className="text-white font-bold text-xs whitespace-nowrap">{s.val}</p>
+                </div>
+              </React.Fragment>
+            ))}
           </div>
         </div>
-        {/* Gold accent bar */}
-        <div className="h-1" style={{ background:"linear-gradient(90deg,#F0B429,#FBBF24,#F0B429)" }} />
+        <div className="h-1" style={{background:"linear-gradient(90deg,#F0B429,#FBBF24,#F0B429)"}}/>
       </div>
 
-      {/* 4 Quick-access feature cards */}
+      {/* ── 5 Mini Stats (horizontal scroll) ──────────── */}
+      <div className="flex gap-2.5 overflow-x-auto pb-1 -mx-4 px-4 scrollbar-hide">
+        {[
+          {label:"Net Maaş",    value:fmt(r.net),                icon:"💶", sub:"Aylık",   color:"text-primary"},
+          {label:"Kesilen Vergi",value:fmtDec(r.taxTotal),       icon:"📋", sub:"Bu ay",   color:"text-red-500"},
+          {label:"Kalan İzin",  value:`${vacRemaining} gün`,     icon:"🏖️", sub:"2025",    color:"text-emerald-600"},
+          {label:"Fazla Mesai", value:`${current.ot} saat`,      icon:"⏰", sub:"Bu ay",   color:"text-amber-600"},
+          {label:"Aylık Değişim",value:`${momChange>=0?"+":""}${momChange.toFixed(1)}%`,icon:momChange>=0?"📈":"📉",sub:"Geçen aya göre",color:momChange>=0?"text-emerald-600":"text-red-500"},
+        ].map(s=>(
+          <div key={s.label} className="shrink-0 w-[120px] bg-card border rounded-2xl p-3 shadow-sm">
+            <span className="text-lg">{s.icon}</span>
+            <p className={`text-base font-extrabold mt-1 leading-none ${s.color}`}>{s.value}</p>
+            <p className="text-[10px] font-bold text-foreground/70 mt-0.5">{s.label}</p>
+            <p className="text-[9px] text-muted-foreground">{s.sub}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* ── 4 Quick-Access Cards ───────────────────────── */}
       <div className="grid grid-cols-2 gap-3">
-        {/* Net Maaş */}
-        <button onClick={() => setActiveTab("calculator")}
-          className="rounded-2xl p-4 text-left shadow-sm border bg-card hover:shadow-md transition-shadow group">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xl">💶</span>
-            <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-          </div>
-          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Net Maaş</p>
-          <p className="text-2xl font-extrabold text-primary leading-none">{fmt(r.net)}</p>
-          <p className="text-[11px] text-muted-foreground mt-1">Steuerklasse {calc.taxClass} · aylık</p>
-        </button>
-
-        {/* Brüt Maaş */}
-        <button onClick={() => setActiveTab("calculator")}
-          className="rounded-2xl p-4 text-left shadow-sm border bg-card hover:shadow-md transition-shadow group">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xl">💰</span>
-            <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-          </div>
-          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Brüt Maaş</p>
-          <p className="text-2xl font-extrabold text-foreground leading-none">{fmt(r.gross)}</p>
-          <p className="text-[11px] text-muted-foreground mt-1">{fmt(r.grossAnnual)} yıllık</p>
-        </button>
-
-        {/* Vergi İadesi */}
-        <button onClick={() => setActiveTab("taxes")}
-          className="rounded-2xl p-4 text-left shadow-sm border bg-amber-50 dark:bg-amber-900/10 hover:shadow-md transition-shadow group">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xl">💸</span>
-            <ChevronRight className="w-4 h-4 text-amber-500 group-hover:text-amber-600 transition-colors" />
-          </div>
-          <p className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider mb-1">Vergi İadesi</p>
-          <p className="text-2xl font-extrabold text-amber-600 leading-none">{fmtDec(refundEst)}</p>
-          <p className="text-[11px] text-amber-600/70 mt-1">Tahmini · Detay →</p>
-        </button>
-
-        {/* İzin Hesaplama */}
-        <button onClick={() => setActiveTab("vacation")}
-          className="rounded-2xl p-4 text-left shadow-sm border bg-emerald-50 dark:bg-emerald-900/10 hover:shadow-md transition-shadow group">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xl">🏖️</span>
-            <ChevronRight className="w-4 h-4 text-emerald-500 group-hover:text-emerald-600 transition-colors" />
-          </div>
-          <p className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider mb-1">İzin Bakiye</p>
-          <p className="text-2xl font-extrabold text-emerald-600 leading-none">{vacRemaining} gün</p>
-          <p className="text-[11px] text-emerald-600/70 mt-1">Kalan · {new Date().getFullYear()}</p>
-        </button>
+        {[
+          {icon:"💶",label:"Net Maaş",  value:fmt(r.net),        sub:`SK${calc.taxClass} · aylık`,  tab:"calculator" as TabId, bg:"bg-card",         tv:"text-primary"},
+          {icon:"💰",label:"Brüt Maaş", value:fmt(r.gross),      sub:fmt(r.grossAnnual)+" yıllık",  tab:"calculator" as TabId, bg:"bg-card",         tv:"text-foreground"},
+          {icon:"💸",label:"Vergi İadesi",value:fmtDec(refundEst),sub:"Tahmini · Detay →",          tab:"taxes"      as TabId, bg:"bg-amber-50 dark:bg-amber-900/10", tv:"text-amber-600"},
+          {icon:"🏖️",label:"İzin Bakiye",value:`${vacRemaining} gün`,sub:`Kalan · ${now.getFullYear()}`,tab:"vacation" as TabId, bg:"bg-emerald-50 dark:bg-emerald-900/10",tv:"text-emerald-600"},
+        ].map(c=>(
+          <button key={c.label} onClick={()=>setActiveTab(c.tab)}
+            className={`rounded-2xl p-4 text-left shadow-sm border ${c.bg} hover:shadow-md transition-shadow group`}>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xl">{c.icon}</span>
+              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors"/>
+            </div>
+            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">{c.label}</p>
+            <p className={`text-2xl font-extrabold leading-none ${c.tv}`}>{c.value}</p>
+            <p className="text-[11px] text-muted-foreground mt-1">{c.sub}</p>
+          </button>
+        ))}
       </div>
 
-      {/* Stats grid */}
-      <div className="grid grid-cols-2 gap-3">
-        <StatCard label="Toplam Kesinti" value={fmt(r.totalDeductions)} sub={pct(r.effectiveRate)+" oran"} icon={<ArrowDownRight className="w-4 h-4"/>} accent />
-        <StatCard label="Vergi Toplamı"  value={fmtDec(r.taxTotal)} sub="LSt+Soli+Kirche" icon={<BarChart2 className="w-4 h-4"/>} />
-        <StatCard label="Sosyal Sigorta" value={fmtDec(r.svTotal)}  sub="RV+KV+PV+AV"     icon={<PiggyBank className="w-4 h-4"/>} />
-        <StatCard label="Saatlik Brüt"  value={`€${(r.gross / ((40*52)/12)).toFixed(2)}`} sub="40 sa/hafta"  icon={<Clock className="w-4 h-4"/>} />
-      </div>
-
-      {/* Donut + breakdown */}
+      {/* ── 12-Month Area Chart ────────────────────────── */}
       <GlassCard className="p-4">
-        <p className="text-xs font-bold text-muted-foreground mb-3 uppercase tracking-wider">Aylık Dağılım</p>
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Son 12 Ay Net Maaş</p>
+          <span className="text-xs font-extrabold text-emerald-600">+{yearGrowth.toFixed(1)}% yıllık</span>
+        </div>
+        <ResponsiveContainer width="100%" height={150}>
+          <AreaChart data={chartData} margin={{top:4,right:0,left:0,bottom:0}}>
+            <defs>
+              <linearGradient id="dashGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%"  stopColor={C.gold} stopOpacity={0.35}/>
+                <stop offset="95%" stopColor={C.gold} stopOpacity={0}/>
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0"/>
+            <XAxis dataKey="short" tick={{fontSize:9}} axisLine={false} tickLine={false}/>
+            <YAxis tick={{fontSize:9}} tickFormatter={v=>`€${(v/1000).toFixed(1)}k`} axisLine={false} tickLine={false} width={38}/>
+            <Tooltip formatter={(v:number)=>fmt(v)} labelStyle={{fontSize:10}} contentStyle={{borderRadius:12,border:"none",boxShadow:"0 4px 20px rgba(0,0,0,0.1)"}}/>
+            <Area type="monotone" dataKey="net" name="Net Maaş" stroke={C.gold} fill="url(#dashGrad)" strokeWidth={2.5} dot={false} activeDot={{r:5,fill:C.gold}}/>
+          </AreaChart>
+        </ResponsiveContainer>
+      </GlassCard>
+
+      {/* ── Tax Deductions Bar Chart ───────────────────── */}
+      <GlassCard className="p-4">
+        <p className="text-xs font-bold text-muted-foreground mb-3 uppercase tracking-wider">Vergi & SV Kesintileri — Son 6 Ay</p>
+        <ResponsiveContainer width="100%" height={140}>
+          <BarChart data={chartData.slice(-6)} margin={{top:0,right:0,left:0,bottom:0}} barSize={18}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0"/>
+            <XAxis dataKey="short" tick={{fontSize:9}} axisLine={false} tickLine={false}/>
+            <YAxis tick={{fontSize:9}} tickFormatter={v=>`€${v}`} axisLine={false} tickLine={false} width={36}/>
+            <Tooltip formatter={(v:number)=>fmtDec(v)} contentStyle={{borderRadius:12,border:"none",boxShadow:"0 4px 20px rgba(0,0,0,0.1)"}}/>
+            <Bar dataKey="tax" name="Vergi" fill={C.lohnsteuer} radius={[3,3,0,0]} stackId="a"/>
+            <Bar dataKey="sv"  name="SV"    fill={C.kv}          radius={[3,3,0,0]} stackId="a"/>
+          </BarChart>
+        </ResponsiveContainer>
+      </GlassCard>
+
+      {/* ── Overtime & Vacation Stats ──────────────────── */}
+      <GlassCard className="p-4">
+        <p className="text-xs font-bold text-muted-foreground mb-3 uppercase tracking-wider">Fazla Mesai & İzin İstatistikleri</p>
+        <ResponsiveContainer width="100%" height={120}>
+          <BarChart data={chartData.slice(-6)} margin={{top:0,right:0,left:0,bottom:0}} barSize={14}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0"/>
+            <XAxis dataKey="short" tick={{fontSize:9}} axisLine={false} tickLine={false}/>
+            <YAxis tick={{fontSize:9}} axisLine={false} tickLine={false} width={20}/>
+            <Tooltip contentStyle={{borderRadius:12,border:"none",boxShadow:"0 4px 20px rgba(0,0,0,0.1)"}}/>
+            <Bar dataKey="ot" name="Fazla Mesai (sa)" fill={C.rente} radius={[3,3,0,0]}/>
+          </BarChart>
+        </ResponsiveContainer>
+      </GlassCard>
+
+      {/* ── Quick Actions ──────────────────────────────── */}
+      <div>
+        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">Hızlı İşlemler</p>
+        <div className="grid grid-cols-2 gap-2">
+          {([
+            {label:"Maaş Hesapla",    icon:"💶", tab:"calculator"},
+            {label:"Vergi İadesi",    icon:"💸", tab:"taxes"},
+            {label:"İzin Hesapla",    icon:"🏖️", tab:"vacation"},
+            {label:"Mesai Hesapla",   icon:"⏰", tab:"overtime"},
+          ] as {label:string;icon:string;tab:TabId}[]).map(a=>(
+            <button key={a.label} onClick={()=>setActiveTab(a.tab)}
+              className="flex items-center gap-2.5 p-3.5 bg-card border rounded-2xl shadow-sm hover:shadow-md hover:border-primary/30 transition-all text-left group">
+              <span className="text-xl">{a.icon}</span>
+              <span className="text-sm font-bold group-hover:text-primary transition-colors flex-1">{a.label}</span>
+              <ChevronRight className="w-3.5 h-3.5 text-muted-foreground"/>
+            </button>
+          ))}
+        </div>
+        <button className="w-full mt-2 flex items-center gap-2.5 p-3.5 rounded-2xl text-left group transition-colors"
+          style={{background:"linear-gradient(135deg,#F0B429,#FBBF24)"}}>
+          <span className="text-xl">📄</span>
+          <span className="text-sm font-extrabold text-amber-900 flex-1">PDF Maaş Raporu Oluştur</span>
+          <Download className="w-4 h-4 text-amber-800"/>
+        </button>
+      </div>
+
+      {/* ── Salary History ─────────────────────────────── */}
+      <GlassCard className="p-4">
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Maaş Geçmişi</p>
+          <button onClick={()=>setActiveTab("bilgi")} className="text-[11px] font-bold text-primary">Tümü →</button>
+        </div>
+        <div className="space-y-2">
+          {MOCK_PAYROLL_HISTORY.slice(0,5).map((h,i)=>{
+            const change = i < MOCK_PAYROLL_HISTORY.length-1 ? ((h.net - MOCK_PAYROLL_HISTORY[i+1].net) / MOCK_PAYROLL_HISTORY[i+1].net)*100 : 0;
+            return (
+              <div key={i} className="flex items-center justify-between py-2.5 border-b last:border-0">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-primary/8 flex items-center justify-center">
+                    <span className="text-[10px] font-extrabold text-primary">{h.short}</span>
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold">{h.month}</p>
+                    <p className="text-[10px] text-muted-foreground">Brüt {fmt(h.gross)} · {h.ot}sa OT</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="font-extrabold text-primary text-sm">{fmt(h.net)}</p>
+                  {change !== 0 && (
+                    <p className={`text-[10px] font-bold ${change>0?"text-emerald-500":"text-red-500"}`}>
+                      {change>0?"+":""}{change.toFixed(1)}%
+                    </p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </GlassCard>
+
+      {/* ── News Preview ───────────────────────────────── */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-sm font-extrabold">📰 Son Haberler</p>
+          <button onClick={()=>setActiveTab("bilgi")} className="text-[11px] font-bold text-primary">Tümü →</button>
+        </div>
+        <div className="space-y-2.5">
+          {MOCK_NEWS.slice(0,3).map(n=>(
+            <div key={n.id} className="bg-card border rounded-2xl p-3.5 shadow-sm">
+              <div className="flex items-start gap-2.5">
+                <div className="flex-1">
+                  <p className="text-sm font-bold leading-snug mb-1.5">{n.title}</p>
+                  <div className="flex items-center gap-2">
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${n.tagColor}`}>{n.tag}</span>
+                    <span className="text-[10px] text-muted-foreground">{n.source} · {n.date}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Donut breakdown ────────────────────────────── */}
+      <GlassCard className="p-4">
+        <p className="text-xs font-bold text-muted-foreground mb-3 uppercase tracking-wider">Aylık Brüt Dağılımı</p>
         <div className="flex items-center gap-2">
-          <div className="flex-1">
-            <ResponsiveContainer width="100%" height={180}>
+          <div className="w-[160px] shrink-0">
+            <ResponsiveContainer width="100%" height={160}>
               <PieChart>
-                <Pie data={pieData} cx="50%" cy="50%" innerRadius={52} outerRadius={78} paddingAngle={2} dataKey="value">
-                  {pieData.map((e, i) => <Cell key={i} fill={e.color} stroke="none" />)}
+                <Pie data={pieData} cx="50%" cy="50%" innerRadius={46} outerRadius={72} paddingAngle={2} dataKey="value">
+                  {pieData.map((e,i)=><Cell key={i} fill={e.color} stroke="none"/>)}
                 </Pie>
-                <Tooltip formatter={(v: number) => fmtDec(v)} />
+                <Tooltip formatter={(v:number)=>fmtDec(v)}/>
               </PieChart>
             </ResponsiveContainer>
           </div>
-          <div className="flex-1 space-y-2">
-            {pieData.map(d => (
+          <div className="flex-1 space-y-1.5">
+            {pieData.map(d=>(
               <div key={d.name} className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: d.color }} />
+                <div className="w-2 h-2 rounded-full shrink-0" style={{background:d.color}}/>
                 <span className="text-[10px] flex-1 leading-tight">{d.name}</span>
-                <span className="text-[10px] font-bold">{fmtDec(d.value)}</span>
+                <span className="text-[10px] font-bold tabular-nums">{fmtDec(d.value)}</span>
               </div>
             ))}
           </div>
         </div>
       </GlassCard>
 
-      {/* Payroll history */}
-      <GlassCard className="p-4">
-        <p className="text-xs font-bold text-muted-foreground mb-3 uppercase tracking-wider">Bordro Geçmişi</p>
-        <div className="space-y-2">
-          {MOCK_PAYROLL_HISTORY.slice(0,5).map((h,i) => (
-            <div key={i} className="flex items-center justify-between py-2 border-b last:border-0">
-              <div>
-                <p className="text-sm font-bold">{h.month}</p>
-                <p className="text-[11px] text-muted-foreground">Brüt {fmt(h.gross)} · Vergi {fmt(h.tax)}</p>
+      {/* ── Premium Upsell ─────────────────────────────── */}
+      <div className="rounded-3xl overflow-hidden shadow-lg" style={{background:"linear-gradient(135deg,#0A1628,#1B3A7A)"}}>
+        <div className="p-5">
+          <div className="flex items-center gap-2 mb-1">
+            <Star className="w-5 h-5 text-secondary fill-secondary"/>
+            <p className="font-extrabold text-white text-base">Premium Özellikler</p>
+          </div>
+          <p className="text-white/60 text-xs mb-4">Almanya'nın en kapsamlı maaş aracı</p>
+          <div className="space-y-2 mb-5">
+            {["🤖 AI ile bordro analizi","💡 Kişisel vergi tasarrufu önerileri","📊 PDF & Excel dışa aktarma","♾️ Sınırsız hesaplama","🚫 Reklamsız deneyim"].map(f=>(
+              <div key={f} className="flex items-center gap-2 text-white/80 text-sm">
+                <CheckCircle className="w-3.5 h-3.5 text-secondary shrink-0"/>
+                <span>{f}</span>
               </div>
-              <div className="text-right">
-                <p className="font-extrabold text-primary">{fmt(h.net)}</p>
-                <p className="text-[10px] text-muted-foreground">Net</p>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
+          <button className="w-full py-3.5 rounded-2xl font-extrabold text-amber-900 shadow-lg"
+            style={{background:"linear-gradient(135deg,#F0B429,#FBBF24)"}}>
+            Premium'a Geç — €4,99/ay
+          </button>
         </div>
-      </GlassCard>
+        <div className="h-1" style={{background:"linear-gradient(90deg,#F0B429,#FBBF24,#F0B429)"}}/>
+      </div>
     </div>
   );
 }
@@ -828,11 +951,13 @@ function SimulationTab({ calc }: { calc: CalcState }) {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// TAB 7 — Bordro (Upload, AI Analysis, History, Glossary)
+// TAB 7 — Bilgi Merkezi (Haberler, Rehberler, SSS, Bordro)
 // ══════════════════════════════════════════════════════════════════════════════
-function PayslipTab() {
-  const [view, setView] = useState<"upload"|"analysis"|"history"|"glossary">("upload");
+function KnowledgeTab() {
+  const [view, setView] = useState<"haberler"|"rehber"|"sss"|"bordro">("haberler");
+  const [openFaq, setOpenFaq] = useState<number|null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [payView, setPayView] = useState<"upload"|"analysis"|"history"|"glossary">("history");
 
   const filtered = PAYROLL_TERMS.filter(t =>
     t.de.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -842,140 +967,202 @@ function PayslipTab() {
 
   return (
     <div className="space-y-4">
+      {/* Main sub-tab nav */}
       <div className="grid grid-cols-4 gap-1.5">
-        {[
-          { id:"upload" as const,   icon:"📤", label:"Yükle"    },
-          { id:"analysis" as const, icon:"🤖", label:"AI Analiz" },
-          { id:"history" as const,  icon:"📂", label:"Geçmiş"   },
-          { id:"glossary" as const, icon:"📚", label:"Sözlük"   },
-        ].map(b => (
-          <button key={b.id} onClick={() => setView(b.id)}
-            className={`py-2.5 rounded-xl text-[11px] font-bold transition-all flex flex-col items-center gap-0.5 ${view===b.id ? "bg-primary text-primary-foreground shadow" : "bg-muted text-muted-foreground"}`}>
+        {([
+          { id:"haberler", icon:"📰", label:"Haberler"  },
+          { id:"rehber",   icon:"📚", label:"Rehberler" },
+          { id:"sss",      icon:"❓", label:"SSS"        },
+          { id:"bordro",   icon:"📄", label:"Bordro"    },
+        ] as {id:typeof view;icon:string;label:string}[]).map(b=>(
+          <button key={b.id} onClick={()=>setView(b.id)}
+            className={`py-2.5 rounded-xl text-[11px] font-bold transition-all flex flex-col items-center gap-0.5 ${view===b.id?"bg-primary text-primary-foreground shadow":"bg-muted text-muted-foreground hover:text-foreground"}`}>
             <span className="text-base">{b.icon}</span>{b.label}
           </button>
         ))}
       </div>
 
-      {view === "upload" && (
-        <div className="space-y-4">
-          <div className="border-2 border-dashed border-primary/30 rounded-3xl p-10 flex flex-col items-center gap-4 bg-primary/3 hover:border-primary/60 transition-colors cursor-pointer">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center">
-              <Upload className="w-8 h-8 text-primary" />
-            </div>
-            <div className="text-center">
-              <p className="font-bold text-base">Bordronuzu Yükleyin</p>
-              <p className="text-sm text-muted-foreground mt-1">PDF, JPG veya PNG — maks. 10 MB</p>
-            </div>
-            <button className="bg-primary text-primary-foreground px-6 py-2.5 rounded-xl font-bold text-sm shadow-md hover:opacity-90 transition-opacity">
-              Dosya Seç
-            </button>
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            {["PDF Bordro","Fotoğraf","Bankacılık"].map(m => (
-              <div key={m} className="bg-card border rounded-2xl p-3 text-center shadow-sm">
-                <div className="w-10 h-10 rounded-xl bg-muted mx-auto mb-2 flex items-center justify-center text-xl">
-                  {m==="PDF Bordro"?"📄":m==="Fotoğraf"?"📷":"🏦"}
-                </div>
-                <p className="text-[11px] font-bold">{m}</p>
+      {/* ── Haberler ─────────────────────────────────── */}
+      {view === "haberler" && (
+        <div className="space-y-3">
+          <p className="text-[11px] text-muted-foreground">Almanya'daki vergi, çalışma hukuku ve sosyal haklar haberleri</p>
+          {MOCK_NEWS.map(n=>(
+            <div key={n.id} className="bg-card border rounded-2xl p-4 shadow-sm">
+              <div className="flex items-start justify-between gap-2 mb-2">
+                <p className="text-sm font-bold leading-snug flex-1">{n.title}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {view === "analysis" && (
-        <div className="space-y-4">
-          <div className="rounded-3xl overflow-hidden" style={{ background:"linear-gradient(135deg,#0A1628,#1B3A7A)" }}>
-            <div className="p-5">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-2xl bg-secondary/20 flex items-center justify-center">
-                  <Sparkles className="w-5 h-5 text-secondary" />
-                </div>
-                <div>
-                  <p className="text-white font-extrabold">AI Bordro Analizi</p>
-                  <p className="text-white/60 text-xs">Haziran 2025 — Mock Analiz</p>
-                </div>
-              </div>
-              <div className="space-y-2.5">
-                {[
-                  { icon:"✅", text:"Brüt maaşınız doğru hesaplanmış (€4.200)", color:"text-emerald-300" },
-                  { icon:"✅", text:"Rentenversicherung %9.3 oranında kesilmiş", color:"text-emerald-300" },
-                  { icon:"⚠️", text:"Kirchensteuer kesintisi beklenenden yüksek", color:"text-amber-300" },
-                  { icon:"💡", text:"Lohnsteuer azaltmak için Werbungskosten beyan etmeyi düşünün", color:"text-blue-300" },
-                  { icon:"💡", text:"Betriebliche Altersvorsorge ile vergi tasarrufu mümkün", color:"text-blue-300" },
-                ].map((item,i) => (
-                  <div key={i} className={`flex items-start gap-2.5 ${item.color}`}>
-                    <span className="text-base shrink-0">{item.icon}</span>
-                    <span className="text-sm">{item.text}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="h-1" style={{ background:"linear-gradient(90deg,#F0B429,#FBBF24,#F0B429)" }} />
-          </div>
-          <GlassCard className="p-4">
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">Tespit Edilen Kalemler</p>
-            {[
-              { label:"Bruttolohn",        val:"€4.200,00", ok:true  },
-              { label:"Rentenversicherung",val:"€390,60",   ok:true  },
-              { label:"Krankenversicherung",val:"€344,40",  ok:true  },
-              { label:"Pflegeversicherung", val:"€71,40",   ok:true  },
-              { label:"Lohnsteuer",         val:"€594,00",  ok:true  },
-              { label:"Solidaritätszuschlag",val:"€0,00",   ok:true  },
-            ].map(row => (
-              <div key={row.label} className="flex items-center justify-between py-2 border-b last:border-0">
-                <div className="flex items-center gap-2">
-                  {row.ok ? <CheckCircle className="w-3.5 h-3.5 text-emerald-500" /> : <AlertCircle className="w-3.5 h-3.5 text-amber-500" />}
-                  <span className="text-xs">{row.label}</span>
-                </div>
-                <span className="text-xs font-bold">{row.val}</span>
-              </div>
-            ))}
-          </GlassCard>
-        </div>
-      )}
-
-      {view === "history" && (
-        <div className="space-y-2">
-          {MOCK_PAYROLL_HISTORY.map((h,i) => (
-            <div key={i} className="bg-card border rounded-2xl p-4 shadow-sm flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                <FileText className="w-5 h-5 text-primary" />
-              </div>
-              <div className="flex-1">
-                <p className="font-bold text-sm">{h.month}</p>
-                <div className="flex gap-3 text-[11px] text-muted-foreground mt-0.5">
-                  <span>Brüt {fmt(h.gross)}</span>
-                  <span>·</span>
-                  <span>Vergi {fmt(h.tax)}</span>
-                </div>
-              </div>
-              <div className="text-right">
-                <p className="font-extrabold text-primary">{fmt(h.net)}</p>
-                <button className="text-[10px] text-muted-foreground flex items-center gap-0.5 mt-0.5 ml-auto">
-                  <Download className="w-3 h-3" />PDF
-                </button>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${n.tagColor}`}>{n.tag}</span>
+                <span className="text-[10px] text-muted-foreground">{n.source}</span>
+                <span className="text-[10px] text-muted-foreground">·</span>
+                <span className="text-[10px] text-muted-foreground">{n.date}</span>
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {view === "glossary" && (
-        <div className="space-y-3">
-          <input value={searchTerm} onChange={e=>setSearchTerm(e.target.value)} placeholder="Terim ara... (Türkçe veya Almanca)"
-            className="w-full bg-muted border-0 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
-          <div className="space-y-2">
-            {filtered.map(t => (
-              <div key={t.de} className="bg-card border rounded-2xl p-4 shadow-sm">
-                <div className="flex items-start justify-between gap-2 mb-1">
-                  <p className="font-extrabold text-sm text-primary">{t.de}</p>
-                  <p className="font-bold text-sm shrink-0">{t.tr}</p>
-                </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">{t.def}</p>
+      {/* ── Rehberler ────────────────────────────────── */}
+      {view === "rehber" && (
+        <div className="space-y-2.5">
+          <p className="text-[11px] text-muted-foreground">Almanya'da çalışma ve vergi konularında kapsamlı rehberler</p>
+          {GUIDES.map(g=>(
+            <div key={g.id} className="bg-card border rounded-2xl p-4 shadow-sm flex items-center gap-3 hover:shadow-md transition-shadow cursor-pointer group">
+              <div className="w-11 h-11 rounded-xl bg-primary/8 flex items-center justify-center text-xl shrink-0">
+                {g.icon}
               </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-bold text-sm line-clamp-2 group-hover:text-primary transition-colors">{g.title}</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="text-[10px] font-bold bg-muted px-2 py-0.5 rounded-full text-muted-foreground">{g.category}</span>
+                  <span className="text-[10px] text-muted-foreground">{g.readMin} dk okuma</span>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0"/>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── SSS (FAQ) ────────────────────────────────── */}
+      {view === "sss" && (
+        <div className="space-y-2">
+          <p className="text-[11px] text-muted-foreground mb-3">En sık sorulan maaş, vergi ve çalışma hakkı soruları</p>
+          {FAQ_ITEMS.map((faq,i)=>(
+            <div key={i} className="bg-card border rounded-2xl overflow-hidden shadow-sm">
+              <button onClick={()=>setOpenFaq(openFaq===i?null:i)}
+                className="w-full flex items-center justify-between p-4 text-left gap-3">
+                <p className="text-sm font-bold flex-1">{faq.q}</p>
+                <div className={`w-6 h-6 rounded-full bg-muted flex items-center justify-center shrink-0 transition-transform ${openFaq===i?"rotate-180":""}`}>
+                  <ChevronRight className="w-3.5 h-3.5 rotate-90"/>
+                </div>
+              </button>
+              {openFaq===i && (
+                <div className="px-4 pb-4 border-t bg-muted/30 pt-3">
+                  <p className="text-sm text-muted-foreground leading-relaxed">{faq.a}</p>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── Bordro (upload / AI / history / glossary) ── */}
+      {view === "bordro" && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-4 gap-1.5">
+            {([
+              {id:"upload"   as const, icon:"📤", label:"Yükle"    },
+              {id:"analysis" as const, icon:"🤖", label:"AI Analiz"},
+              {id:"history"  as const, icon:"📂", label:"Geçmiş"   },
+              {id:"glossary" as const, icon:"📚", label:"Sözlük"   },
+            ] as {id:typeof payView;icon:string;label:string}[]).map(b=>(
+              <button key={b.id} onClick={()=>setPayView(b.id)}
+                className={`py-2.5 rounded-xl text-[11px] font-bold transition-all flex flex-col items-center gap-0.5 ${payView===b.id?"bg-primary text-primary-foreground shadow":"bg-muted text-muted-foreground"}`}>
+                <span className="text-base">{b.icon}</span>{b.label}
+              </button>
             ))}
           </div>
+
+          {payView === "upload" && (
+            <div className="space-y-4">
+              <div className="border-2 border-dashed border-primary/30 rounded-3xl p-10 flex flex-col items-center gap-4 bg-primary/3 hover:border-primary/60 transition-colors cursor-pointer">
+                <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center">
+                  <Upload className="w-8 h-8 text-primary"/>
+                </div>
+                <div className="text-center">
+                  <p className="font-bold text-base">Bordronuzu Yükleyin</p>
+                  <p className="text-sm text-muted-foreground mt-1">PDF, JPG veya PNG — maks. 10 MB</p>
+                </div>
+                <button className="bg-primary text-primary-foreground px-6 py-2.5 rounded-xl font-bold text-sm shadow-md hover:opacity-90 transition-opacity">Dosya Seç</button>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                {(["PDF Bordro","Fotoğraf","Bankacılık"] as const).map(m=>(
+                  <div key={m} className="bg-card border rounded-2xl p-3 text-center shadow-sm">
+                    <div className="w-10 h-10 rounded-xl bg-muted mx-auto mb-2 flex items-center justify-center text-xl">
+                      {m==="PDF Bordro"?"📄":m==="Fotoğraf"?"📷":"🏦"}
+                    </div>
+                    <p className="text-[11px] font-bold">{m}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {payView === "analysis" && (
+            <div className="space-y-4">
+              <div className="rounded-3xl overflow-hidden" style={{background:"linear-gradient(135deg,#0A1628,#1B3A7A)"}}>
+                <div className="p-5">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 rounded-2xl bg-secondary/20 flex items-center justify-center">
+                      <Sparkles className="w-5 h-5 text-secondary"/>
+                    </div>
+                    <div>
+                      <p className="text-white font-extrabold">AI Bordro Analizi</p>
+                      <p className="text-white/60 text-xs">Haziran 2025 — Mock Analiz</p>
+                    </div>
+                  </div>
+                  <div className="space-y-2.5">
+                    {[
+                      {icon:"✅",text:"Brüt maaşınız doğru hesaplanmış (€4.200)",color:"text-emerald-300"},
+                      {icon:"✅",text:"Rentenversicherung %9.3 oranında kesilmiş",color:"text-emerald-300"},
+                      {icon:"⚠️",text:"Kirchensteuer kesintisi beklenenden yüksek",color:"text-amber-300"},
+                      {icon:"💡",text:"Werbungskosten beyan ederek Lohnsteuer azaltılabilir",color:"text-blue-300"},
+                      {icon:"💡",text:"Betriebliche Altersvorsorge ile vergi tasarrufu mümkün",color:"text-blue-300"},
+                    ].map((item,i)=>(
+                      <div key={i} className={`flex items-start gap-2.5 ${item.color}`}>
+                        <span className="text-base shrink-0">{item.icon}</span>
+                        <span className="text-sm">{item.text}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="h-1" style={{background:"linear-gradient(90deg,#F0B429,#FBBF24,#F0B429)"}}/>
+              </div>
+            </div>
+          )}
+
+          {payView === "history" && (
+            <div className="space-y-2">
+              {MOCK_PAYROLL_HISTORY.map((h,i)=>(
+                <div key={i} className="bg-card border rounded-2xl p-4 shadow-sm flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                    <FileText className="w-5 h-5 text-primary"/>
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-bold text-sm">{h.month}</p>
+                    <div className="flex gap-3 text-[11px] text-muted-foreground mt-0.5">
+                      <span>Brüt {fmt(h.gross)}</span><span>·</span><span>Net {fmt(h.net)}</span><span>·</span><span>{h.ot}sa OT</span>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-extrabold text-primary">{fmt(h.net)}</p>
+                    <button className="text-[10px] text-muted-foreground flex items-center gap-0.5 mt-0.5 ml-auto">
+                      <Download className="w-3 h-3"/>PDF
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {payView === "glossary" && (
+            <div className="space-y-3">
+              <input value={searchTerm} onChange={e=>setSearchTerm(e.target.value)} placeholder="Terim ara... (Türkçe veya Almanca)"
+                className="w-full bg-muted border-0 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"/>
+              <div className="space-y-2">
+                {filtered.map(t=>(
+                  <div key={t.de} className="bg-card border rounded-2xl p-4 shadow-sm">
+                    <div className="flex items-start justify-between gap-2 mb-1">
+                      <p className="font-extrabold text-sm text-primary">{t.de}</p>
+                      <p className="font-bold text-sm shrink-0">{t.tr}</p>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">{t.def}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -1049,7 +1236,7 @@ export default function MaasHesaplama() {
         {activeTab === "vacation"    && <VacationTab />}
         {activeTab === "taxes"       && <TaxTab        calc={calc} />}
         {activeTab === "simulation"  && <SimulationTab calc={calc} />}
-        {activeTab === "payslip"     && <PayslipTab />}
+        {activeTab === "bilgi"        && <KnowledgeTab />}
       </div>
     </div>
   );
