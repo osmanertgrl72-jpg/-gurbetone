@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const CATEGORIES = [
   { id: 'sila-yolu', emoji: '🛣️', color: 'bg-blue-600 text-white', label: 'Sıla Yolu', href: '/sila-yolu', featured: true },
+  { id: 'maas', emoji: '💶', color: 'bg-amber-500 text-white', label: 'Maaş & Vergi', href: '/maas', featured: true },
   { id: 'isletmeler', icon: Store, color: 'bg-blue-100 text-blue-600', label: 'İşletmeler', href: '/isletmeler' },
   { id: 'isler', icon: Briefcase, color: 'bg-amber-100 text-amber-600', label: 'İş İlanları', href: '/isler' },
   { id: 'emlak', icon: HomeIcon, color: 'bg-emerald-100 text-emerald-600', label: 'Emlak', href: '/emlak' },
