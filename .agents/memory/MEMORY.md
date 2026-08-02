@@ -1,0 +1,1 @@
+- [GitHub repo](github-repo.md) — proje GitHub'a bağlandı, push için origin ayarlı
